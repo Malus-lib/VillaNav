@@ -1,0 +1,40 @@
+# Modo captura (mapeamento)
+
+A missão é feita no Mission Planner ou QGroundControl e voada em **AUTO**. O VillaNav só
+fotografa e georreferencia: **não envia comando de voo, modo, armamento ou parâmetro**.
+
+> Testado somente no SITL, com imagens de arquivo no lugar da câmera.
+
+## Parâmetros na Pixhawk (você configura)
+| Parâmetro | Valor |
+|---|---|
+| `CAM1_TYPE` | 5 (MAVLink) |
+| `SERIAL2_PROTOCOL` | 2 (a porta do computador de bordo; em outra porta o índice muda) |
+Reinicie a Pixhawk depois. Dispare por distância (`DO_SET_CAM_TRIGG_DIST`) ou
+`DO_DIGICAM_CONTROL` na missão.
+
+## Perfil
+```yaml
+camera: {fonte: 0, hfov_graus: 62, atraso_s: 0.0}   # 0 = camera USB (NAO TESTADA)
+```
+
+## Rodar
+    villanav captura --perfil perfil.yaml [--saida pasta]
+Mensagens na estação de solo: `VN captura pronta` (repetida a cada 30 s em solo; espere por ela
+antes de decolar), `VN ERRO:
+...` na hora, e `VN fotos pedidas N salvas M` a cada 30 s armado e ao desarmar. **Silêncio
+também indica problema.**
+
+## Iniciar sozinho no boot (você instala; o VillaNav não mexe no sistema)
+Arquivo de exemplo: `docs/villanav-captura.service`.
+
+## Resultado
+    pasta/
+      geo.txt        EPSG:4326, depois: imagem lon lat alt yaw pitch roll
+      images/        JPEG com GPS no EXIF
+      fotos.jsonl    mesma informação, uma foto por linha
+Para o OpenDroneMap, a pasta é o projeto (o `geo.txt` fica na raiz).
+**O processamento no OpenDroneMap ainda NÃO foi testado.**
+
+A altitude é a do `GLOBAL_POSITION_INT` (AMSL estimada). O atraso da câmera (`atraso_s`) precisa
+ser medido com a sua câmera; o atraso do enlace não é compensado.

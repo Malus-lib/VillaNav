@@ -1,0 +1,16 @@
+# EXEMPLO, NAO TESTADO. Ajuste usuario e caminhos; depois:
+#   sudo cp villanav-captura.service /etc/systemd/system/
+#   sudo systemctl enable --now villanav-captura
+[Unit]
+Description=VillaNav modo captura
+After=multi-user.target
+
+[Service]
+User=SEU_USUARIO
+WorkingDirectory=/home/SEU_USUARIO/villanav
+ExecStart=/home/SEU_USUARIO/villanav/.venv/bin/villanav captura --perfil perfil.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

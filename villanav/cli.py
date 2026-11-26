@@ -199,6 +199,50 @@ def cmd_bench(args):
     return 0
 
 
+def cmd_capture(args):
+    import signal
+
+    from villanav.capture.mode import CAMERA_COMPID, CaptureMode
+    from villanav.core import session
+    from villanav.core.log import EventLog
+    from villanav.flight.pymavlink_adapter import PymavlinkAdapter
+    from villanav.safety.diagnose import serial_problem
+    from villanav.vision.services import camera_source
+
+    profile = load_profile(args.perfil)
+    problem = serial_problem(profile.device)
+    if problem:
+        print(problem)
+        return 1
+    try:
+        source = camera_source(profile)
+    except ValueError as exc:
+        print(f"captura indisponivel: {exc}")
+        return 1
+    directory = args.saida or session.new_run_dir("captura")
+
+    class Echo(EventLog):
+        def event(self, message, **data):
+            print(message, flush=True)
+            return super().event(message, **data)
+
+    log = Echo(f"{directory}/events.jsonl")
+    adapter = PymavlinkAdapter(profile.device, profile.baud, log=log, compid=CAMERA_COMPID)
+    mode = CaptureMode(adapter, source, directory, log,
+                       delay_s=float(profile.camera.get("atraso_s", 0.0)))
+    mode.install_signals()
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)      # segue sem sessao aberta (RF21)
+    try:
+        adapter.connect()
+        if not mode.start():
+            return 1
+        mode.run()
+        return 0
+    finally:
+        adapter.close()
+        log.close()
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="villanav", description="Missoes para multirrotores ArduPilot no terminal.")
@@ -229,6 +273,10 @@ def build_parser():
     bench.add_argument("--segundos", type=float, default=2.0, help="duracao de cada medida")
     bench.add_argument("--saida", default="profiles/boards")
     bench.set_defaults(func=cmd_bench)
+    capture = sub.add_parser("captura", help="fotografa durante uma missao AUTO, sem comandar")
+    capture.add_argument("--perfil", required=True)
+    capture.add_argument("--saida", help="pasta das fotos (padrao: runs/<data>_captura)")
+    capture.set_defaults(func=cmd_capture)
     listing = sub.add_parser("list", help="lista os blocos disponiveis")
     listing.add_argument("--plugins")
     listing.set_defaults(func=cmd_list)

@@ -35,6 +35,7 @@ def port_open(port):
 
 class Sitl:
     def __init__(self, extra_params=None, safe=True):
+        self._defaults = None
         self.extra_params = extra_params or {}
         self.safe = safe
         self.proc = None
@@ -57,6 +58,26 @@ class Sitl:
             with open(path, "w") as fh:
                 fh.writelines(f"{k} {v}\n" for k, v in self.extra_params.items())
             defaults.append(path)
+        self._defaults = defaults
+        return self._launch()
+
+    def set_and_reboot(self, params):
+        """Grava parametros e reinicia o SITL mantendo o eeprom (como numa Pixhawk)."""
+        self._launch_pilot = Pilot()
+        for name, value in params.items():
+            self._launch_pilot.set_param(name, value)
+        time.sleep(2.0)
+        self._launch_pilot.close()
+        self.proc.terminate()
+        self.proc.wait(10)
+        for _ in range(40):
+            if not port_open(VEHICLE_PORT):
+                break
+            time.sleep(0.25)
+        return self._launch(wipe=False)
+
+    def _launch(self, wipe=True):
+        defaults = self._defaults
         self.proc = subprocess.Popen(
             [BINARY, "--model", "quad", "--speedup", "1", f"-I{INSTANCE}", "--home", HOME,
              "--defaults", ",".join(defaults)],
@@ -106,7 +127,9 @@ class Pilot:
         self.conn = mavutil.mavlink_connection(PILOT_URL, source_system=255,
                                                source_component=190)
         self.lock = threading.Lock()
-        self.messages = []        # STATUSTEXT vistos
+        self.messages = []        # (componente, texto) dos STATUSTEXT vistos
+        self.feedback = []        # CAMERA_FEEDBACK (instante de cada disparo)
+        self.mission_msgs = []
         self.state = {}
         self._stop = threading.Event()
         self.thread = threading.Thread(target=self._loop, daemon=True)
@@ -131,11 +154,18 @@ class Pilot:
             except Exception:
                 time.sleep(0.1)
                 continue
-            if msg is None or msg.get_srcSystem() != 1 or msg.get_srcComponent() != 1:
+            if msg is None or msg.get_srcSystem() != 1:
                 continue
-            self.state[msg.get_type()] = msg
-            if msg.get_type() == "STATUSTEXT":
-                self.messages.append(msg.text)
+            kind = msg.get_type()
+            if kind == "STATUSTEXT":
+                self.messages.append((msg.get_srcComponent(), msg.text))
+            if msg.get_srcComponent() != 1:
+                continue
+            self.state[kind] = msg
+            if kind == "CAMERA_FEEDBACK":
+                self.feedback.append(msg)
+            if kind in ("MISSION_REQUEST", "MISSION_REQUEST_INT", "MISSION_ACK"):
+                self.mission_msgs.append(msg)
 
     def set_param(self, name, value):
         with self.lock:
@@ -152,6 +182,28 @@ class Pilot:
         p = list(params) + [0] * (7 - len(params))
         with self.lock:
             self.conn.mav.command_long_send(1, 1, command, 0, *p)
+
+    def upload_mission(self, items):
+        """items: (comando, p1, lat, lon, alt). O item 0 (home) e acrescentado."""
+        items = [(16, 0, 0.0, 0.0, 0.0)] + list(items)
+        self.mission_msgs.clear()
+        with self.lock:
+            self.conn.mav.mission_count_send(1, 1, len(items))
+        end = time.monotonic() + 20
+        while time.monotonic() < end:
+            if not self.mission_msgs:
+                time.sleep(0.02)
+                continue
+            msg = self.mission_msgs.pop(0)
+            if msg.get_type() == "MISSION_ACK":
+                assert msg.type == 0, f"missao recusada: {msg.type}"
+                return
+            command, p1, lat, lon, alt = items[msg.seq]
+            with self.lock:
+                self.conn.mav.mission_item_int_send(
+                    1, 1, msg.seq, 3, command, 0, 1, p1, 0, 0, 0, int(lat * 1e7),
+                    int(lon * 1e7), alt)
+        raise RuntimeError("missao nao carregada")
 
     @property
     def mode_number(self):
