@@ -17,3 +17,5 @@ eeprom.bin
 *.torchscript
 modelos/
 dados/
+# excecao: modelo sintetico gerado por tools/gerar_modelo_bench.py
+!villanav/bench/synthetic.onnx

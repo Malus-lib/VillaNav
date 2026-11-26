@@ -13,7 +13,7 @@ from villanav.safety.preflight import run_preflight
 from villanav.safety.profile import load_profile
 
 pytestmark = pytest.mark.sitl
-PROFILE = "profiles/vehicles/sitl_quad.yaml"
+PROFILE = "profiles/vehicles/sitl_quad.yaml"     # aponta para a instancia 0
 
 
 @pytest.fixture(scope="module")

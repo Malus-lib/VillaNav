@@ -38,6 +38,9 @@ class Profile:
     min_sats: int
     max_hdop: float
     max_board_temp_c: float = 80.0
+    # limiares em voo (PROVISORIOS): a tensao cai sob carga, por isso sao menores
+    min_cell_flight_v: float = 3.5
+    min_remaining_flight_pct: float = 25.0
     required_failsafes: dict = field(default_factory=lambda: {
         "bateria": True, "radio": True, "gcs": True, "geofence": True})
     watch: dict = field(default_factory=lambda: dict(DEFAULT_WATCH))
@@ -96,6 +99,11 @@ def load_profile(path):
         camera=data.get("camera") or {},
         path=path,
     )
+    if "min_cell_flight_v" in battery:
+        profile.min_cell_flight_v = _number(battery, "min_cell_flight_v", "battery", 2.5, 4.4)
+    if "min_remaining_flight_pct" in battery:
+        profile.min_remaining_flight_pct = _number(battery, "min_remaining_flight_pct",
+                                                   "battery", 0, 100)
     if "board" in data and "max_temp_c" in data["board"]:
         profile.max_board_temp_c = _number(data["board"], "max_temp_c", "board", 20, 120)
     for key, value in (data.get("failsafes") or {}).items():

@@ -10,6 +10,7 @@ Regras de projeto:
   nao pedido, nenhum comando de movimento ou de modo sai mais.
 """
 
+import contextlib
 import math
 import threading
 import time
@@ -36,6 +37,15 @@ STREAMS = {
     "BATTERY_STATUS": 1, "EKF_STATUS_REPORT": 2, "EXTENDED_SYS_STATE": 4,
     "RC_CHANNELS": 2, "HOME_POSITION": 0.5,
 }
+
+
+@contextlib.contextmanager
+def _link_errors():
+    """Erro de porta ou socket ao enviar vira FlightError, que quem chama sabe tratar."""
+    try:
+        yield
+    except OSError as exc:
+        raise FlightError(f"falha de envio no enlace: {exc}") from exc
 
 
 @dataclass
@@ -70,13 +80,17 @@ class Telemetry:
 
 
 class PymavlinkAdapter(FlightAdapter):
-    def __init__(self, device, baud=115200, log=None, stale_after=2.5):
+    def __init__(self, device, baud=115200, log=None, stale_after=2.5,
+                 compid=COMPANION_COMPID):
         self.device = device
         self.baud = baud
         self.log = log or EventLog()
         self.stale_after = stale_after
         self.conn = None
         self.sysid = None          # sysid do veiculo
+        self.compid = compid
+        self._streams_due = False
+        self._listeners = []
         self.autopilot_compid = None
         self.vehicle_type = None
         self.autopilot_type = None
@@ -108,9 +122,7 @@ class PymavlinkAdapter(FlightAdapter):
 
     def connect(self, timeout=30.0):
         try:
-            self.conn = mavutil.mavlink_connection(
-                self.device, baud=self.baud, source_system=1,
-                source_component=COMPANION_COMPID, autoreconnect=False)
+            self.conn = self._open()
         except Exception as exc:  # porta inexistente, recusada, sem permissao
             raise FlightError(f"nao foi possivel abrir {self.device}: {exc}") from exc
         self._thread = threading.Thread(target=self._io_loop, name="mavlink-io", daemon=True)
@@ -130,6 +142,34 @@ class PymavlinkAdapter(FlightAdapter):
         self.log.write("connected", device=self.device, sysid=self.sysid,
                        vehicle_type=self.vehicle_type)
 
+    def _open(self):
+        conn = mavutil.mavlink_connection(
+            self.device, baud=self.baud, source_system=self.sysid or 1,
+            source_component=self.compid, autoreconnect=False, retries=0)
+        if hasattr(conn, "handle_eof"):
+            # Em TCP o pymavlink so imprime "EOF" e gira sem pausa quando a conexao cai.
+            def closed():
+                raise ConnectionError("conexao fechada pelo outro lado")
+            conn.handle_eof = conn.handle_disconnect = closed
+        return conn
+
+    def _reconnect(self):
+        """Reabre a conexao, para os comandos voltarem a sair se o enlace voltar."""
+        if self._stop.wait(1.0):
+            return
+        with self._send_lock:
+            try:
+                self.conn.close()
+            except Exception:
+                pass
+            try:
+                self.conn = self._open()
+            except Exception:
+                return              # tenta de novo na proxima volta
+        self.log.write("reconnected")
+        self.link_error = None
+        self._streams_due = True
+
     def request_streams(self):
         for name, hz in STREAMS.items():
             msg_id = getattr(mavlink, "MAVLINK_MSG_ID_" + name)
@@ -138,8 +178,13 @@ class PymavlinkAdapter(FlightAdapter):
 
     def _io_loop(self):
         last_beat = 0.0
+        broken = False
         while not self._stop.is_set():
             try:
+                if broken:
+                    self._reconnect()
+                    broken = self.link_error is not None
+                    continue
                 now = time.monotonic()
                 if self.sysid is not None and now - last_beat >= 1.0:
                     last_beat = now
@@ -147,6 +192,9 @@ class PymavlinkAdapter(FlightAdapter):
                         self.conn.mav.heartbeat_send(
                             mavlink.MAV_TYPE_ONBOARD_CONTROLLER,
                             mavlink.MAV_AUTOPILOT_INVALID, 0, 0, mavlink.MAV_STATE_ACTIVE)
+                    if self._streams_due:
+                        self._streams_due = False
+                        self.request_streams()
                 msg = self.conn.recv_match(blocking=True, timeout=0.1)
                 if msg is not None:
                     self._handle(msg)
@@ -156,7 +204,8 @@ class PymavlinkAdapter(FlightAdapter):
                 if self.link_error is None:
                     self.link_error = str(exc)
                     self.log.write("link_error", error=str(exc))
-                time.sleep(0.1)
+                broken = isinstance(exc, OSError)     # porta ou socket: reabrir
+                self._stop.wait(0.1)
 
     def _handle(self, msg):
         mtype = msg.get_type()
@@ -177,13 +226,18 @@ class PymavlinkAdapter(FlightAdapter):
                 return
         if src != (self.sysid, self.autopilot_compid):
             return
+        for listener in self._listeners:
+            try:
+                listener(msg, time.monotonic())
+            except Exception as exc:        # um ouvinte nao derruba a leitura
+                self.log.write("listener_error", error=str(exc))
         mode_change = None
         with self._cond:
             self._latest[mtype] = (msg, time.monotonic())
             if mtype == "HEARTBEAT":
                 mode_change = self._on_heartbeat(msg)
             elif mtype == "COMMAND_ACK":
-                if getattr(msg, "target_component", 0) in (0, COMPANION_COMPID):
+                if getattr(msg, "target_component", 0) in (0, self.compid):
                     self._acks.setdefault(msg.command, deque(maxlen=5)).append(msg.result)
             elif mtype == "PARAM_VALUE":
                 self._params[msg.param_id] = msg.param_value
@@ -217,6 +271,10 @@ class PymavlinkAdapter(FlightAdapter):
                 self.log.write("unexpected_disarm")
         self._armed = armed
         return change
+
+    def add_listener(self, callback):
+        """callback(msg, t_monotonico) para cada mensagem do autopiloto."""
+        self._listeners.append(callback)
 
     # -- leitura ------------------------------------------------------------------
 
@@ -298,7 +356,7 @@ class PymavlinkAdapter(FlightAdapter):
         with self._cond:
             self._params.pop(name, None)
         while time.monotonic() < deadline:
-            with self._send_lock:
+            with self._send_lock, _link_errors():
                 self.conn.mav.param_request_read_send(
                     self.sysid, self.autopilot_compid, name.encode(), -1)
             with self._cond:
@@ -311,7 +369,7 @@ class PymavlinkAdapter(FlightAdapter):
 
     def _send_command_long(self, command, params, confirmation=0):
         p = list(params) + [0.0] * (7 - len(params))
-        with self._send_lock:
+        with self._send_lock, _link_errors():
             self.conn.mav.command_long_send(
                 self.sysid, self.autopilot_compid, command, confirmation, *p)
 
@@ -401,7 +459,7 @@ class PymavlinkAdapter(FlightAdapter):
 
     def goto_global(self, lat, lon, alt_rel_m):
         mask = 0b0000110111111000  # so posicao
-        with self._send_lock:
+        with self._send_lock, _link_errors():
             self._guard_motion()
             self.conn.mav.set_position_target_global_int_send(
                 0, self.sysid, self.autopilot_compid,
@@ -413,7 +471,7 @@ class PymavlinkAdapter(FlightAdapter):
     def velocity_body(self, forward, right, down, yaw_rate_deg=0.0):
         """Velocidade no referencial do drone. Reenviar a cada 1 s (GUID_TIMEOUT)."""
         mask = 0b0000010111000111  # so velocidade e taxa de guinada
-        with self._send_lock:
+        with self._send_lock, _link_errors():
             self._guard_motion()
             self.conn.mav.set_position_target_local_ned_send(
                 0, self.sysid, self.autopilot_compid, mavlink.MAV_FRAME_BODY_NED, mask,
@@ -441,7 +499,7 @@ class PymavlinkAdapter(FlightAdapter):
     def hold(self):
         """Para o veiculo em GUIDED (velocidade zero). Permitido mesmo com rotina abortada."""
         mask = 0b0000110111000111
-        with self._send_lock:
+        with self._send_lock, _link_errors():
             self.check_authority()
             if not self._guided_by_us():
                 return

@@ -4,3 +4,5 @@ connection: {device: "tcp:127.0.0.1:5760", baud: 115200}
 limits: {max_alt_m: 15, max_dist_m: 40, max_speed_ms: 3}
 battery: {cells: 3, min_cell_v: 3.8, min_remaining_pct: 50}   # a bateria do SITL tem 12,6 V
 gps: {min_fix: 3, min_sats: 10, max_hdop: 1.4}
+# Na simulacao a temperatura e a do PC de desenvolvimento, que passa de 90 C sob carga:
+board: {max_temp_c: 110}

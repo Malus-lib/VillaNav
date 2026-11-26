@@ -35,3 +35,54 @@ def test_recusa(vehicle_type, autopilot, texto):
         stop.set()
         thread.join(2)
         fake.close()
+
+
+def test_conexao_tcp_fechada_nao_gira_em_falso_e_reconecta(capfd):
+    """Regressao: um EOF fazia o laco usar 100% da CPU e imprimir sem parar."""
+    import socket
+    import time
+
+    server = socket.socket()
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind(("127.0.0.1", 14662))
+    server.listen(1)
+    encoder = mavutil.mavlink.MAVLink(None, srcSystem=1, srcComponent=1)
+    clients, stop = [], threading.Event()
+
+    def serve():
+        server.settimeout(0.2)
+        while not stop.is_set():
+            try:
+                client, _ = server.accept()
+            except OSError:
+                continue
+            clients.append(client)
+            while not stop.is_set() and client.fileno() >= 0:
+                message = encoder.heartbeat_encode(mavutil.mavlink.MAV_TYPE_QUADROTOR, 3,
+                                                   0, 0, 0)
+                try:
+                    client.sendall(message.pack(encoder))
+                except OSError:
+                    break
+                stop.wait(0.2)
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    vehicle = PymavlinkAdapter("tcp:127.0.0.1:14662")
+    try:
+        vehicle.connect(timeout=10)
+        clients[0].shutdown(socket.SHUT_RDWR)
+        clients[0].close()
+        started = time.process_time()
+        time.sleep(3.0)
+        assert time.process_time() - started < 0.8
+        deadline = time.monotonic() + 5
+        while (len(clients) < 2 or vehicle.age("HEARTBEAT") > 1) and time.monotonic() < deadline:
+            time.sleep(0.1)
+        assert len(clients) >= 2 and vehicle.age("HEARTBEAT") < 1, "nao reconectou"
+        assert len(capfd.readouterr().out) < 2000
+    finally:
+        stop.set()
+        vehicle.close()
+        thread.join(2)
+        server.close()

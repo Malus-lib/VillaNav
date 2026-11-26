@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mateus Correia
+"""Blocos de movimento: decolar, mover, ir_para, ir_para_gps, girar, esperar, pairar,
+pousar, rtl. Servem tambem de exemplo para quem for criar blocos."""
+
+import math
+from dataclasses import dataclass
+
+from villanav import geo
+from villanav.blocks.base import Block, BlockError, NoParams, register
+from villanav.flight.pymavlink_adapter import LANDED_ON_GROUND
+
+ARRIVAL_RADIUS_M = 0.7
+ARRIVAL_HEIGHT_M = 0.6
+
+
+def _goto_and_wait(ctx, lat, lon, alt_m, speed_ms):
+    vehicle = ctx.vehicle
+    vehicle.set_speed(speed_ms)
+    t = vehicle.telemetry()
+    if t.lat is None:
+        raise BlockError("sem posicao")
+    length = math.hypot(geo.distance_m(t.lat, t.lon, lat, lon), alt_m - t.alt_rel)
+    vehicle.goto(lat, lon, alt_m)
+
+    def arrived(t):
+        return (t.lat is not None
+                and geo.distance_m(t.lat, t.lon, lat, lon) <= ARRIVAL_RADIUS_M
+                and abs(t.alt_rel - alt_m) <= ARRIVAL_HEIGHT_M
+                and math.hypot(t.vn, t.ve) < 0.4)
+
+    ctx.wait_for(arrived, 20.0 + 2.5 * length / min(speed_ms, 2.0), "chegar ao alvo")
+
+
+@dataclass
+class TakeoffParams:
+    altura_m: float
+
+
+@register
+class Takeoff(Block):
+    name = "decolar"
+    Params = TakeoffParams
+
+    def timeout(self, p):
+        return 40.0 + 2.0 * p.altura_m
+
+    def plan(self, p, ctx):
+        return {"altura_m": p.altura_m}
+
+    def run(self, p, ctx):
+        ctx.vehicle.takeoff(p.altura_m)
+        ctx.wait_for(lambda t: t.alt_rel is not None and t.alt_rel >= p.altura_m - max(
+            0.4, 0.08 * p.altura_m) and abs(t.vd) < 0.25, self.timeout(p) - 5, "decolar")
+        ctx.vehicle.set_speed(ctx.vehicle.limits.velocidade_max_ms)
+
+
+@dataclass
+class MoveParams:
+    frente_m: float = 0.0
+    direita_m: float = 0.0
+    cima_m: float = 0.0
+    velocidade_ms: float = None
+
+
+@register
+class Move(Block):
+    """Desloca em relacao a posicao e a frente atuais do drone."""
+    name = "mover"
+    Params = MoveParams
+    requires = frozenset({"position"})
+    timeout_s = 180.0
+
+    def plan(self, p, ctx):
+        return {"deslocamento_m": math.hypot(p.frente_m, p.direita_m), "subida_m": p.cima_m}
+
+    def run(self, p, ctx):
+        t = ctx.vehicle.telemetry()
+        if t.lat is None or t.heading is None:
+            raise BlockError("sem posicao ou proa")
+        north, east = geo.body_to_north_east(p.frente_m, p.direita_m, t.heading)
+        lat, lon = geo.offset_latlon(t.lat, t.lon, north, east)
+        _goto_and_wait(ctx, lat, lon, t.alt_rel + p.cima_m,
+                       p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
+
+
+@dataclass
+class GotoParams:
+    norte_m: float
+    leste_m: float
+    altura_m: float
+    velocidade_ms: float = None
+
+
+@register
+class Goto(Block):
+    """Vai a um ponto em metros a partir do ponto de decolagem."""
+    name = "ir_para"
+    Params = GotoParams
+    requires = frozenset({"position"})
+    timeout_s = 180.0
+
+    def plan(self, p, ctx):
+        return {"altura_m": p.altura_m, "distancia_m": math.hypot(p.norte_m, p.leste_m)}
+
+    def run(self, p, ctx):
+        if ctx.vehicle.home is None:
+            raise BlockError("decole antes de ir_para")
+        lat, lon = geo.offset_latlon(*ctx.vehicle.home, p.norte_m, p.leste_m)
+        _goto_and_wait(ctx, lat, lon, p.altura_m,
+                       p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
+
+
+@dataclass
+class GotoGpsParams:
+    lat: float
+    lon: float
+    altura_m: float
+    velocidade_ms: float = None
+
+
+@register
+class GotoGps(Block):
+    name = "ir_para_gps"
+    Params = GotoGpsParams
+    requires = frozenset({"position"})
+    timeout_s = 180.0
+
+    def run(self, p, ctx):
+        _goto_and_wait(ctx, p.lat, p.lon, p.altura_m,
+                       p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
+
+
+@dataclass
+class YawParams:
+    graus: float
+
+
+@register
+class Yaw(Block):
+    """Gira em relacao a proa atual: positivo = sentido horario."""
+    name = "girar"
+    Params = YawParams
+    timeout_s = 30.0
+
+    def run(self, p, ctx):
+        if not -180.0 <= p.graus <= 180.0:
+            raise BlockError("girar() aceita de -180 a 180 graus")
+        t = ctx.vehicle.telemetry()
+        if t.heading is None:
+            raise BlockError("sem proa")
+        target = (t.heading + p.graus) % 360
+        ctx.vehicle.set_yaw(abs(p.graus), relative=True, clockwise=p.graus >= 0)
+        ctx.wait_for(lambda t: t.heading is not None
+                     and abs((t.heading - target + 180) % 360 - 180) < 5.0, 25.0, "girar")
+
+
+@dataclass
+class WaitParams:
+    segundos: float
+
+
+@register
+class Wait(Block):
+    name = "esperar"
+    Params = WaitParams
+
+    def timeout(self, p):
+        return p.segundos + 5.0
+
+    def run(self, p, ctx):
+        if p.segundos < 0:
+            raise BlockError("tempo negativo")
+        ctx.sleep(p.segundos)
+
+
+@register
+class Hold(Block):
+    name = "pairar"
+    Params = NoParams
+
+    def run(self, p, ctx):
+        ctx.vehicle.hold()
+        ctx.sleep(1.0)
+
+
+def _wait_landed(ctx, timeout, what):
+    ctx.wait_for(lambda t: t.armed is False and t.landed_state in (None, LANDED_ON_GROUND),
+                 timeout, what)
+
+
+@register
+class Land(Block):
+    name = "pousar"
+    timeout_s = 150.0
+
+    def run(self, p, ctx):
+        ctx.vehicle.land()
+        _wait_landed(ctx, 140.0, "pousar")
+
+
+@register
+class Rtl(Block):
+    name = "rtl"
+    timeout_s = 240.0
+
+    def run(self, p, ctx):
+        ctx.vehicle.rtl()
+        _wait_landed(ctx, 230.0, "voltar e pousar")

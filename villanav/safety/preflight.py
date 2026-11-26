@@ -219,6 +219,16 @@ def check_disk(report, path=".", minimum_mb=200):
                f">= {minimum_mb} MB")
 
 
+def check_temperature(profile, report):
+    from villanav.safety.watch import board_temperature_c
+
+    value = board_temperature_c()
+    report.add("Capacidades", "temperatura do computador de bordo",
+               value is not None and value <= profile.max_board_temp_c,
+               "sem sensor" if value is None else f"{value:.0f} C",
+               f"<= {profile.max_board_temp_c:g} C", warn_only=value is None)
+
+
 def offline_report(profile, routine):
     """Passo 1: sem conectar."""
     report = Report()
@@ -246,6 +256,7 @@ def run_preflight(adapter, profile, routine=None, capabilities=()):
     if routine is not None:
         check_routine(routine, profile, report)
     check_disk(report)
+    check_temperature(profile, report)
     for capability in capabilities:
         capability(report)
     adapter.log.write("preflight", ok=report.ok, items=[i.as_dict() for i in report.items])

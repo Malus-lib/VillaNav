@@ -21,8 +21,11 @@ BINARY = os.path.join(ARDUPILOT, "build/sitl/bin/arducopter")
 COPTER_PARM = os.path.join(ARDUPILOT, "Tools/autotest/default_params/copter.parm")
 SAFE_PARM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitl_params.parm")
 HOME = "-22.0,-47.9,800,0"
-VEHICLE_URL = "tcp:127.0.0.1:5760"
-PILOT_URL = "tcp:127.0.0.1:5762"
+# Outra instancia (portas +10) permite rodar duas suites ao mesmo tempo.
+INSTANCE = int(os.environ.get("VILLANAV_SITL_INSTANCE", "0"))
+VEHICLE_PORT = 5760 + 10 * INSTANCE
+VEHICLE_URL = f"tcp:127.0.0.1:{VEHICLE_PORT}"
+PILOT_URL = f"tcp:127.0.0.1:{VEHICLE_PORT + 2}"
 
 
 def port_open(port):
@@ -42,11 +45,11 @@ class Sitl:
         if not os.path.exists(BINARY):
             raise RuntimeError(f"binario SITL nao encontrado: {BINARY}")
         for _ in range(40):
-            if not port_open(5760):
+            if not port_open(VEHICLE_PORT):
                 break
             time.sleep(0.25)
         else:
-            raise RuntimeError("porta 5760 ocupada: ha outro SITL rodando")
+            raise RuntimeError(f"porta {VEHICLE_PORT} ocupada: ha outro SITL rodando")
         self.workdir = tempfile.mkdtemp(prefix="villanav-sitl-")
         defaults = [COPTER_PARM] + ([SAFE_PARM] if self.safe else [])
         if self.extra_params:
@@ -55,17 +58,17 @@ class Sitl:
                 fh.writelines(f"{k} {v}\n" for k, v in self.extra_params.items())
             defaults.append(path)
         self.proc = subprocess.Popen(
-            [BINARY, "--model", "quad", "--speedup", "1", "-I0", "--home", HOME,
+            [BINARY, "--model", "quad", "--speedup", "1", f"-I{INSTANCE}", "--home", HOME,
              "--defaults", ",".join(defaults)],
             cwd=self.workdir, stdin=subprocess.DEVNULL,
             stdout=open(os.path.join(self.workdir, "sitl.log"), "w"),
             stderr=subprocess.STDOUT)
         for _ in range(80):
-            if port_open(5760):
+            if port_open(VEHICLE_PORT):
                 return self
             time.sleep(0.25)
         self.stop()
-        raise RuntimeError("SITL nao abriu a porta 5760")
+        raise RuntimeError(f"SITL nao abriu a porta {VEHICLE_PORT}")
 
     def stop(self):
         if self.pilot:
