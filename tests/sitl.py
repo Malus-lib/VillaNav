@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mateus Correia
+"""Sobe o ArduCopter SITL (sem Gazebo) para testes, e faz o papel do piloto/estacao.
+
+Somente simulacao. Cada instancia usa um diretorio novo (o eeprom.bin guarda parametros).
+Portas: 5760 = VillaNav; 5762 = "piloto" (testes).
+"""
+
+import os
+import shutil
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+
+from pymavlink import mavutil
+
+ARDUPILOT = os.environ.get("ARDUPILOT", os.path.expanduser("~/src/ardupilot"))
+BINARY = os.path.join(ARDUPILOT, "build/sitl/bin/arducopter")
+COPTER_PARM = os.path.join(ARDUPILOT, "Tools/autotest/default_params/copter.parm")
+SAFE_PARM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sitl_params.parm")
+HOME = "-22.0,-47.9,800,0"
+VEHICLE_URL = "tcp:127.0.0.1:5760"
+PILOT_URL = "tcp:127.0.0.1:5762"
+
+
+def port_open(port):
+    out = subprocess.run(["ss", "-tln"], capture_output=True, text=True).stdout
+    return f":{port} " in out
+
+
+class Sitl:
+    def __init__(self, extra_params=None, safe=True):
+        self.extra_params = extra_params or {}
+        self.safe = safe
+        self.proc = None
+        self.workdir = None
+        self.pilot = None
+
+    def start(self):
+        if not os.path.exists(BINARY):
+            raise RuntimeError(f"binario SITL nao encontrado: {BINARY}")
+        for _ in range(40):
+            if not port_open(5760):
+                break
+            time.sleep(0.25)
+        else:
+            raise RuntimeError("porta 5760 ocupada: ha outro SITL rodando")
+        self.workdir = tempfile.mkdtemp(prefix="villanav-sitl-")
+        defaults = [COPTER_PARM] + ([SAFE_PARM] if self.safe else [])
+        if self.extra_params:
+            path = os.path.join(self.workdir, "extra.parm")
+            with open(path, "w") as fh:
+                fh.writelines(f"{k} {v}\n" for k, v in self.extra_params.items())
+            defaults.append(path)
+        self.proc = subprocess.Popen(
+            [BINARY, "--model", "quad", "--speedup", "1", "-I0", "--home", HOME,
+             "--defaults", ",".join(defaults)],
+            cwd=self.workdir, stdin=subprocess.DEVNULL,
+            stdout=open(os.path.join(self.workdir, "sitl.log"), "w"),
+            stderr=subprocess.STDOUT)
+        for _ in range(80):
+            if port_open(5760):
+                return self
+            time.sleep(0.25)
+        self.stop()
+        raise RuntimeError("SITL nao abriu a porta 5760")
+
+    def stop(self):
+        if self.pilot:
+            self.pilot.close()
+            self.pilot = None
+        if self.proc:
+            self.proc.terminate()
+            try:
+                self.proc.wait(5)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait(5)
+            self.proc = None
+        if self.workdir:
+            shutil.rmtree(self.workdir, ignore_errors=True)
+            self.workdir = None
+
+    def __enter__(self):
+        return self.start()
+
+    def __exit__(self, *exc):
+        self.stop()
+
+    def open_pilot(self):
+        """Chamar depois que o VillaNav (ou outro cliente) conectou na 5760."""
+        if self.pilot is None:
+            self.pilot = Pilot()
+        return self.pilot
+
+
+class Pilot:
+    """O piloto com radio / a estacao de solo, pela segunda porta."""
+
+    def __init__(self):
+        self.conn = mavutil.mavlink_connection(PILOT_URL, source_system=255,
+                                               source_component=190)
+        self.lock = threading.Lock()
+        self.messages = []        # STATUSTEXT vistos
+        self.state = {}
+        self._stop = threading.Event()
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+        self.thread.start()
+        deadline = time.monotonic() + 20
+        while "HEARTBEAT" not in self.state:
+            if time.monotonic() > deadline:
+                raise RuntimeError("piloto de teste sem HEARTBEAT")
+            time.sleep(0.1)
+
+    def _loop(self):
+        last = 0.0
+        while not self._stop.is_set():
+            try:
+                if time.monotonic() - last > 1.0:
+                    last = time.monotonic()
+                    with self.lock:
+                        self.conn.mav.heartbeat_send(6, 8, 0, 0, 0)
+                        self.conn.mav.request_data_stream_send(1, 1, 0, 4, 1) \
+                            if "GLOBAL_POSITION_INT" not in self.state else None
+                msg = self.conn.recv_match(blocking=True, timeout=0.1)
+            except Exception:
+                time.sleep(0.1)
+                continue
+            if msg is None or msg.get_srcSystem() != 1 or msg.get_srcComponent() != 1:
+                continue
+            self.state[msg.get_type()] = msg
+            if msg.get_type() == "STATUSTEXT":
+                self.messages.append(msg.text)
+
+    def set_param(self, name, value):
+        with self.lock:
+            self.conn.mav.param_set_send(1, 1, name.encode(), float(value),
+                                         mavutil.mavlink.MAV_PARAM_TYPE_REAL32)
+        time.sleep(0.2)
+
+    def set_mode(self, number):
+        with self.lock:
+            self.conn.mav.command_long_send(
+                1, 1, mavutil.mavlink.MAV_CMD_DO_SET_MODE, 0, 1, number, 0, 0, 0, 0, 0)
+
+    def command(self, command, *params):
+        p = list(params) + [0] * (7 - len(params))
+        with self.lock:
+            self.conn.mav.command_long_send(1, 1, command, 0, *p)
+
+    @property
+    def mode_number(self):
+        return self.state["HEARTBEAT"].custom_mode
+
+    @property
+    def armed(self):
+        return bool(self.state["HEARTBEAT"].base_mode & 128)
+
+    @property
+    def alt_rel(self):
+        m = self.state.get("GLOBAL_POSITION_INT")
+        return None if m is None else m.relative_alt / 1000.0
+
+    def close(self):
+        self._stop.set()
+        self.thread.join(2)
+        self.conn.close()
+
+
+def wait_flight_ready(adapter, timeout=120.0):
+    """Espera o SITL ficar apto a armar (EKF, GPS, home, pre-armamento)."""
+    return adapter.wait_for(
+        lambda t: bool(t.prearm_ok and t.fix_type and t.fix_type >= 3 and t.home
+                       and t.lat is not None),
+        timeout, poll=0.5)

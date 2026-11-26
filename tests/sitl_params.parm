@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mateus Correia
+# Somente SITL: failsafes e geofence ligados, para o preflight do VillaNav passar.
+FS_GCS_ENABLE 1
+BATT_FS_LOW_ACT 2
+BATT_LOW_VOLT 10.5
+FENCE_ENABLE 1
+FENCE_TYPE 7
+FENCE_ALT_MAX 50
+FENCE_RADIUS 100

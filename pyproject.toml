@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mateus Correia
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "villanav"
+version = "0.1.0.dev0"
+description = "Caixa de ferramentas de missoes no terminal para multirrotores ArduPilot"
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Mateus Correia" }]
+requires-python = ">=3.10"
+dependencies = ["pymavlink==2.4.49", "pyserial==3.5", "PyYAML==6.0.4"]
+
+[project.optional-dependencies]
+visao = ["opencv-contrib-python-headless==5.1.0.95", "numpy>=1.23"]
+onnx = ["onnxruntime==1.23.2"]
+yolo = ["ultralytics==8.4.219"]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+villanav = "villanav.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["villanav*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["sitl: exige o ArduPilot SITL (lento)"]
