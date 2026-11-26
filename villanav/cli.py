@@ -172,14 +172,10 @@ def cmd_follow(args):
 
 
 def cmd_list(args):
-    from villanav.blocks import movement  # noqa: F401
+    from villanav.blocks import movement, sensors, vision  # noqa: F401
     from villanav.blocks.base import REGISTRY
     from villanav.core.plugins import load_plugins
     load_plugins(args.plugins)
-    try:
-        from villanav.blocks import vision  # noqa: F401
-    except ImportError:
-        pass
     print("Blocos disponiveis (drone.<nome>):")
     for name in sorted(REGISTRY):
         cls = REGISTRY[name]

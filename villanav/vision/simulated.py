@@ -4,4 +4,6 @@
 
 
 def simulated_services(header, result):
-    return {name: result for name in header.exige if name != "position"}
+    services = {name: result for name in header.exige if name != "position"}
+    services["simulacao"] = result
+    return services

@@ -49,7 +49,8 @@ class VehicleFacade:
             raise BlockError("sem posicao")
         return geo.north_east_m(self.home[0], self.home[1], lat, lon)
 
-    def _check_target(self, lat, lon, alt_m):
+    def check_target(self, lat, lon, alt_m):
+        """Levanta se o alvo passa dos limites da rotina."""
         if not all(math.isfinite(v) for v in (lat, lon, alt_m)):
             raise BlockError("alvo invalido")
         if alt_m > self.limits.altura_max_m + 0.01:
@@ -90,7 +91,7 @@ class VehicleFacade:
         self._call(self._adapter.takeoff, alt_m)
 
     def goto(self, lat, lon, alt_m):
-        self._check_target(lat, lon, alt_m)
+        self.check_target(lat, lon, alt_m)
         self._call(self._adapter.goto_global, lat, lon, alt_m)
 
     def velocity(self, forward=0.0, right=0.0, down=0.0, yaw_rate_deg=0.0):

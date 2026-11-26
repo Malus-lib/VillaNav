@@ -105,6 +105,9 @@ def run_mission(run_dir):
         services = build_services(profile, loaded.header, log, run_dir)
         adapter = PymavlinkAdapter(profile.device, profile.baud, log=log)
         adapter.connect()
+        for service in services.objects.values():
+            if hasattr(service, "attach"):          # ex.: camera registra posicao e atitude
+                service.attach(adapter)
 
         def preflight():
             report = run_preflight(adapter, profile, loaded.header, services.checks)

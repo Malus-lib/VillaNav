@@ -56,7 +56,14 @@ def test_rotina_invalida(tmp_path, old, new):
 
 @pytest.mark.parametrize("path", sorted(glob.glob("rotinas/*.py")))
 def test_dry_run_das_rotinas_de_exemplo(path, capsys):
-    code = main(["run", path, "--perfil", PROFILE, "--dry-run"])
+    profile = PROFILE
+    if "camera" in load_routine(path).header.exige:
+        pytest.importorskip("cv2")
+        import subprocess
+        import sys
+        subprocess.run([sys.executable, "tools/gerar_imagens.py"], check=True)
+        profile = "profiles/vehicles/sitl_quad_camera.yaml"
+    code = main(["run", path, "--perfil", profile, "--dry-run"])
     assert code == 0, capsys.readouterr().out
 
 
