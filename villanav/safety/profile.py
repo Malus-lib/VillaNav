@@ -19,6 +19,18 @@ DEFAULT_WATCH = {
 }
 
 
+# chaves aceitas em cada secao: um nome escrito errado nunca pode virar o padrao em silencio
+SECTION_KEYS = {
+    "connection": {"device", "baud"},
+    "limits": {"max_alt_m", "max_dist_m", "max_speed_ms"},
+    "battery": {"cells", "min_cell_v", "min_remaining_pct", "min_cell_flight_v",
+                "min_remaining_flight_pct"},
+    "gps": {"min_fix", "min_sats", "max_hdop"},
+    "board": {"max_temp_c"},
+    "camera": {"fonte", "hfov_graus", "atraso_s", "rotacao_graus"},
+}
+
+
 class ProfileError(ValueError):
     pass
 
@@ -79,6 +91,19 @@ def load_profile(path):
     for key in ("name", "connection", "limits", "battery", "gps"):
         if key not in data:
             raise ProfileError(f"perfil: falta a secao '{key}'")
+    for section, allowed in SECTION_KEYS.items():
+        content = data.get(section)
+        if content is None:
+            continue
+        if not isinstance(content, dict):
+            raise ProfileError(f"perfil: '{section}' deve ser um grupo de chaves")
+        extra = set(content) - allowed
+        if extra:
+            raise ProfileError(f"perfil: chaves desconhecidas em '{section}': "
+                               f"{', '.join(sorted(map(str, extra)))}")
+    for key in ("hfov_graus", "atraso_s", "rotacao_graus"):
+        if key in (data.get("camera") or {}):
+            _number(data["camera"], key, "camera")
     conn, limits = data["connection"], data["limits"]
     battery, gps = data["battery"], data["gps"]
     if not conn.get("device"):

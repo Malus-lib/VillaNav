@@ -333,3 +333,28 @@ def test_conexao_fechada_em_voo_reconecta_e_pousa(tmp_path):
         f.wait_pilot(lambda p: p.mode_number == LAND, 30, "LAND")
         assert f.finish()["phase"] == "abortado"
         assert os.path.getsize(os.path.join(f.run_dir, "mission.log")) < 20000
+
+
+def test_acompanhar_reconecta_e_ctrl_c_pousa(tmp_path):
+    """RF19: outro terminal (sem ser o que iniciou) mostra o estado e manda LAND."""
+    with Flight(tmp_path) as f:
+        f.start()
+        f.wait_airborne()
+        lines, seen = [], []
+
+        def interrupt_twice():
+            os.kill(os.getpid(), signal.SIGINT)
+            end = time.monotonic() + 20
+            while f.state().get("phase") != "land_confirmado" and time.monotonic() < end:
+                time.sleep(0.1)
+            seen.append(f.state().get("phase"))
+            time.sleep(0.5)
+            os.kill(os.getpid(), signal.SIGINT)
+
+        threading.Timer(4.0, interrupt_twice).start()
+        code = Monitor(f.run_dir, out=lines.append).follow()
+        assert code == 1 and seen == ["land_confirmado"], (code, seen, lines)
+        assert any("[executando]" in line for line in lines), lines
+        assert any("acompanhamento encerrado" in line for line in lines), lines
+        f.wait_pilot(lambda p: p.mode_number == LAND, 15, "LAND")
+        assert f.finish()["phase"] == "abortado"

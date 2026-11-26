@@ -41,3 +41,21 @@ def test_frente_do_drone_para_leste():
 def test_diagnostico_de_serial_inexistente():
     assert "nao existe" in serial_problem("/dev/ttyVILLANAV99")
     assert serial_problem("tcp:127.0.0.1:5760") is None
+
+
+@pytest.mark.parametrize("old,new", [
+    ("min_cell_v: 3.8,", "min_cell_v: 3.8, min_cell_v_flight: 3.6,"),
+    ("max_speed_ms: 3}", "max_speed_ms: 3, max_sped: 1}"),
+    ("min_sats: 10,", "min_sats: 10, min_sat: 4,"),
+    ("max_temp_c: 110", "max_temp: 60"),
+    ("baud: 115200", "bauds: 57600"),
+    ("name: sitl_quad", "name: x\ncamera: {fonte: a, rotacao: 90}"),
+    ("name: sitl_quad", "name: x\ncamera: {fonte: a, rotacao_graus: noventa}"),
+])
+def test_chave_escrita_errada_recusa_o_perfil(tmp_path, old, new):
+    text = open(BASE).read()
+    assert old in text
+    path = tmp_path / "p.yaml"
+    path.write_text(text.replace(old, new))
+    with pytest.raises(ProfileError):
+        load_profile(str(path))

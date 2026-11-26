@@ -11,6 +11,8 @@
 | `villanav run R.py --perfil P.yaml` | preflight, confirmação e voo |
 | `villanav acompanhar` | reconecta ao andamento da última missão |
 | `villanav list [--plugins PASTA]` | blocos disponíveis |
+| `villanav bench [--modelo M.onnx] [--camera F] [--carga S]` | mede o computador e sugere o que usar |
+| `villanav captura --perfil P.yaml [--saida PASTA]` | fotografa numa missão AUTO (ver `modo_captura.md`) |
 
 ## Uma rotina
 ```python
@@ -52,8 +54,14 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 |---|---|---|
 | `limits` | tetos que nenhuma rotina pode passar | obrigatório |
 | `battery.min_cell_v` | mínimo por célula para decolar | obrigatório |
-| `battery.min_cell_v_flight` | abaixo disso, em voo, o VillaNav age | 3.5 (provisório) |
+| `battery.min_cell_flight_v` | abaixo disso, em voo, o VillaNav age | 3.5 (provisório) |
 | `battery.min_remaining_flight_pct` | idem, carga restante | 25 (provisório) |
 | `failsafes.<bateria\|radio\|gcs\|geofence>` | `false` transforma bloqueio em aviso | `true` |
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
+| `camera.fonte` | arquivo, pasta, vídeo, índice USB ou `picamera2` (caminho relativo à pasta do perfil) | sem câmera |
+| `camera.hfov_graus` | campo de visão horizontal (necessário no `levantamento`) | nenhum |
+| `camera.rotacao_graus` | giro da imagem em relação à frente do drone (`centralizar`) | 0 |
+| `camera.atraso_s` | atraso da câmera, para georreferenciar | 0 |
+
+Chave desconhecida em qualquer seção **recusa o perfil**.
