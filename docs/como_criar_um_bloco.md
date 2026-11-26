@@ -63,3 +63,12 @@ Não há acesso a armar, desarmar, parâmetros nem à conexão MAVLink.
 ## Testar sem voar
     villanav run minha_rotina.py --perfil perfil.yaml --plugins minha_pasta --simular
 Depois, no SITL. Nunca teste um bloco novo direto no veículo.
+
+## Sensores no computador de bordo
+Herde de `villanav.sensors.Sensor`, implemente `measure()` (e `start`/`stop`) e chame
+`register_sensor("nome", Classe)`. A rotina declara `exige={"nome"}` e o bloco lê com
+`ctx.services["nome"].read()`. Exemplo: `plugins/exemplos/sensor_temperatura.py`.
+
+**Sensores do computador de bordo não são críticos para o voo**: latência alta e sem garantia de
+tempo real. Nunca os use para estabilizar ou proteger o veículo; sensores críticos vão na
+Pixhawk. Só o exemplo de temperatura foi testado; nenhum sensor I²C, SPI, UART ou USB.

@@ -65,3 +65,8 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `camera.atraso_s` | atraso da câmera, para georreferenciar | 0 |
 
 Chave desconhecida em qualquer seção **recusa o perfil**.
+
+## Registro de cada voo
+Em `runs/<data>_<nome>/`: `events.jsonl` (rotina e perfil usados, preflight, comandos, modos,
+mensagens), `telemetry.jsonl` (posição, velocidade, bateria e GPS, 2 vezes por segundo) e
+`mission.log`.

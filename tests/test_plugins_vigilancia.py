@@ -97,3 +97,29 @@ def test_condicao_precisa_persistir():
     watch.HOLD_S["bateria"] = 60.0
     adapter.t.voltage = 9.0
     assert watch.check(vehicle, "pousar") is None
+
+
+def test_sensor_externo_avisa_que_nao_e_critico(tmp_path):
+    """RF13/RF15: sensor de fora vira capacidade, com aviso no carregamento."""
+    from villanav.core.capabilities import build_services
+    from villanav.safety.preflight import Report
+
+    load_plugins("plugins/exemplos")
+    path = tmp_path / "r.py"
+    path.write_text(textwrap.dedent("""
+        from villanav.core.routine import Limites, Rotina
+        ROTINA = Rotina("s", Limites(8, 10, 1, 60), exige={"temperatura_placa"})
+        def executar(drone):
+            drone.registrar(str(drone.ler_temperatura()))
+    """))
+    header = load_routine(str(path)).header
+    log = EventLog(str(tmp_path / "e.jsonl"))
+    services = build_services(load_profile(PROFILE), header, log, str(tmp_path))
+    report = Report()
+    for check in services.checks:
+        check(report)
+    services.close()
+    log.close()
+    assert "NAO e critico" in (tmp_path / "e.jsonl").read_text()
+    assert report.items[0].status in ("AVISO", "FALHA") and "temperatura_placa" in \
+        report.items[0].name

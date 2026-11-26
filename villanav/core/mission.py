@@ -7,6 +7,7 @@ Ctrl+C chega como SIGINT, repassado pelo acompanhamento. A queda do terminal nao
 (a deteccao de presenca do operador, camada 3, ainda nao existe).
 """
 
+import json
 import os
 import signal
 import sys
@@ -48,6 +49,20 @@ class Publisher(threading.Thread):
                 tick_age = time.monotonic() - self.executor.tick
             data.update(updated=time.time(), pid=os.getpid(), tick_age=round(tick_age, 1))
             session.write_json(self.path, data)
+            if self.executor is not None:
+                self._record()
+
+    def _record(self):
+        """Telemetria do voo (RNF3): uma linha a cada gravacao do estado."""
+        t = self.executor.adapter.telemetry()
+        row = {"t": round(time.time(), 3), "phase": self.executor.phase, "mode": t.mode,
+               "armed": t.armed, "lat": t.lat, "lon": t.lon, "alt_rel": t.alt_rel, "vn": t.vn,
+               "ve": t.ve, "vd": t.vd, "heading": t.heading, "voltage": t.voltage,
+               "current": t.current, "remaining_pct": t.remaining_pct, "fix": t.fix_type,
+               "satellites": t.satellites}
+        path = os.path.join(os.path.dirname(self.path), "telemetry.jsonl")
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
 
     def run(self):
         while not self._halt.wait(0.5):
@@ -123,6 +138,8 @@ def run_mission(run_dir):
         preflight()
         if interrupts[0]:
             raise Blocked("cancelado pelo operador antes de armar")
+        log.write("flight", routine=loaded.path, routine_sha256=loaded.digest,
+                  profile=job["profile"], profile_sha256=job["profile_digest"])
         executor = Executor(adapter, profile, loaded, log, interrupts=lambda: interrupts[0],
                             services=services.objects, pre_arm=pre_arm)
         publisher.executor = executor
