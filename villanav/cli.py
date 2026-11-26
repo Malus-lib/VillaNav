@@ -188,6 +188,19 @@ def cmd_list(args):
     return 0
 
 
+def cmd_bench(args):
+    from villanav.bench import report
+
+    try:
+        result = report.run_bench(args.modelo, args.camera, args.carga, args.segundos)
+    except Exception as exc:
+        print(f"bench: falha ao medir: {type(exc).__name__}: {exc}")
+        return 1
+    print(report.render(result))
+    print(f"\nrelatorio gravado em {report.save(result, args.saida)} (nada foi instalado)")
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="villanav", description="Missoes para multirrotores ArduPilot no terminal.")
@@ -210,6 +223,14 @@ def build_parser():
     follow = sub.add_parser("acompanhar", help="reconecta ao andamento da ultima missao")
     follow.add_argument("pasta", nargs="?")
     follow.set_defaults(func=cmd_follow)
+    bench = sub.add_parser("bench", help="mede o computador de bordo e sugere o que usar")
+    bench.add_argument("--modelo", help="modelo ONNX para medir (padrao: carga sintetica)")
+    bench.add_argument("--camera", help="fonte de camera a medir (arquivo, pasta, indice)")
+    bench.add_argument("--carga", type=float, default=60.0,
+                       help="segundos de carga em todos os nucleos (0 = pular)")
+    bench.add_argument("--segundos", type=float, default=2.0, help="duracao de cada medida")
+    bench.add_argument("--saida", default="profiles/boards")
+    bench.set_defaults(func=cmd_bench)
     listing = sub.add_parser("list", help="lista os blocos disponiveis")
     listing.add_argument("--plugins")
     listing.set_defaults(func=cmd_list)

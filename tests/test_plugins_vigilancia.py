@@ -82,7 +82,7 @@ def test_condicoes(field, value, name):
 
 
 def test_temperatura_duracao_e_telemetria():
-    adapter, watch, vehicle = make(temperature=lambda: 95.0)
+    adapter, watch, vehicle = make(temperature=lambda: 130.0)
     assert watch.check(vehicle, "rtl")[::2] == ("temperatura", "rtl")
     adapter, watch, vehicle = make()
     vehicle.airborne_since = time.monotonic() - 200

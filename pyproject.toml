@@ -15,7 +15,7 @@ requires-python = ">=3.10"
 dependencies = ["pymavlink==2.4.49", "pyserial==3.5", "PyYAML==6.0.4"]
 
 [project.optional-dependencies]
-visao = ["opencv-contrib-python-headless==5.1.0.95", "numpy>=1.23"]
+visao = ["opencv-contrib-python-headless==5.1.0.95", "numpy>=1.23", "piexif==1.1.3"]
 onnx = ["onnxruntime==1.23.2"]
 yolo = ["ultralytics==8.4.219"]
 dev = ["pytest==9.2.0", "pytest-timeout==2.4.0"]
@@ -25,6 +25,9 @@ villanav = "villanav.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["villanav*"]
+
+[tool.setuptools.package-data]
+"villanav.bench" = ["synthetic.onnx"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
