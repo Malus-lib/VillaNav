@@ -40,6 +40,7 @@ class Rotina:
     modelos: dict = field(default_factory=dict)
     em_falha: str = "pousar"
     ao_perder_ssh: str = None    # reservado: a deteccao de presenca ainda nao existe
+    pasta: str = field(default=None, init=False)   # preenchida ao carregar o arquivo
 
     def __post_init__(self):
         if not isinstance(self.nome, str) or not self.nome.strip():
@@ -89,4 +90,5 @@ def load_routine(path):
         raise RoutineError("falta 'ROTINA = Rotina(...)' na rotina")
     if not callable(run):
         raise RoutineError("falta a funcao 'executar(drone)' na rotina")
+    header.pasta = os.path.dirname(path)      # modelos sao relativos a ela
     return LoadedRoutine(header, run, path, digest)

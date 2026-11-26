@@ -68,7 +68,7 @@ def make_detector(profile, header, log, run_dir):
 
     if not header.modelos:
         raise ValueError("declare os modelos em ROTINA.modelos")
-    base = os.path.dirname(header.path)
+    base = header.pasta or os.getcwd()
     models = {}
     for name, classes in header.modelos.items():
         detector = create_detector(os.path.normpath(os.path.join(base, name)), classes)

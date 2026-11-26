@@ -62,10 +62,12 @@ def _dry_run(args, profile, loaded):
         return 1
     if not args.simular:
         services = build_services(profile, loaded.header, EventLog(), None)
+        shown = len(report.items)
         for check in services.checks:
             check(report)
         services.close()
-        print(report.render())
+        for item in report.items[shown:]:
+            print(f"  [{item.status:^5}] {item.name}: {item.value}")
         print("\ndry-run: " + ("rotina valida" if report.ok else "ha capacidades faltando"))
         return 0 if report.ok else 1
     from villanav.vision.simulated import simulated_services
