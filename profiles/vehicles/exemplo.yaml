@@ -1,0 +1,9 @@
+# EXEMPLO. Os numeros NAO foram validados: ajuste ao seu veiculo.
+name: meu_quad
+connection: {device: /dev/ttyAMA0, baud: 921600}
+limits: {max_alt_m: 10, max_dist_m: 30, max_speed_ms: 2}
+battery: {cells: 4, min_cell_v: 3.8, min_remaining_pct: 50}
+gps: {min_fix: 3, min_sats: 10, max_hdop: 1.4}
+board: {max_temp_c: 80}
+# failsafes: {gcs: false}          # false = vira aviso em vez de bloquear
+# vigilancia: {bateria: rtl}       # pousar | rtl | pairar

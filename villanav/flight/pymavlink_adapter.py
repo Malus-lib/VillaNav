@@ -92,8 +92,10 @@ class PymavlinkAdapter(FlightAdapter):
 
         self._mode_number = None
         self._armed = None
-        self._expected_mode = None     # modo que o VillaNav pediu e confirmou
-        self._pending_mode = None      # troca em andamento
+        # modos aceitos: o confirmado e os pedidos ainda sem confirmacao. None = o VillaNav
+        # ainda nao pediu modo algum (so observa).
+        self._allowed_modes = None
+        self._mode_lock = threading.Lock()
         self._armed_by_us = False
         self._disarm_expected = False
         self.takeover_reason = None
@@ -202,9 +204,8 @@ class PymavlinkAdapter(FlightAdapter):
                 change = (mode_name(old), mode_name(mode))
                 self.log.write("mode", old=change[0], new=change[1])
         # troca de modo nao pedida
-        if self._expected_mode is not None and self.takeover_reason is None:
-            allowed = {self._expected_mode, self._pending_mode}
-            if mode not in allowed:
+        if self._allowed_modes is not None and self.takeover_reason is None:
+            if mode not in self._allowed_modes:
                 self.takeover_reason = (f"modo mudou para {mode_name(mode)} sem pedido do "
                                         "VillaNav (piloto ou failsafe)")
                 self.log.write("takeover", reason=self.takeover_reason)
@@ -325,7 +326,7 @@ class PymavlinkAdapter(FlightAdapter):
         self.check_authority()
         if self.motion_inhibited:
             raise MotionInhibited("rotina abortada: comandos de movimento bloqueados")
-        if self._mode_number != MODE_NUMBERS["GUIDED"] or self._expected_mode is None:
+        if not self._guided_by_us():
             raise FlightError("comando de movimento fora do modo GUIDED")
 
     def command(self, command, params=(), what=None, timeout=3.0, retries=0, guard=None):
@@ -357,17 +358,19 @@ class PymavlinkAdapter(FlightAdapter):
         self.log.write("ack", what=what, result=None)
         raise CommandRejected(what, None)
 
+    def _guided_by_us(self):
+        guided = MODE_NUMBERS["GUIDED"]
+        return self._mode_number == guided and self._allowed_modes == {guided}
+
     def set_mode(self, name, timeout=5.0):
         """Pede um modo e confirma pelo ACK e pelo HEARTBEAT."""
         number = MODE_NUMBERS[name]
-        self.check_authority()
-        previous = self._expected_mode
-        if previous is None:
-            previous = self._mode_number
-        with self._cond:
-            self._pending_mode = number
-            self._expected_mode = previous
-        try:
+        with self._mode_lock:
+            self.check_authority()
+            with self._cond:
+                # um pedido sem resposta continua aceito: o modo pode mudar atrasado
+                base = self._allowed_modes or {self._mode_number}
+                self._allowed_modes = base | {number}
             self.command(mavlink.MAV_CMD_DO_SET_MODE,
                          [mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, number],
                          what=f"modo {name}", timeout=min(2.0, timeout), retries=1,
@@ -375,10 +378,7 @@ class PymavlinkAdapter(FlightAdapter):
             with self._cond:
                 if not self._cond.wait_for(lambda: self._mode_number == number, timeout):
                     raise FlightError(f"modo {name} aceito mas nao confirmado no HEARTBEAT")
-                self._expected_mode = number
-        finally:
-            with self._cond:
-                self._pending_mode = None
+                self._allowed_modes = {number}
 
     def arm(self):
         """Arma sem forcar (param2 = 0). Uma tentativa; sem insistencia."""
@@ -443,7 +443,7 @@ class PymavlinkAdapter(FlightAdapter):
         mask = 0b0000110111000111
         with self._send_lock:
             self.check_authority()
-            if self._mode_number != MODE_NUMBERS["GUIDED"] or self._expected_mode is None:
+            if not self._guided_by_us():
                 return
             self.conn.mav.set_position_target_local_ned_send(
                 0, self.sysid, self.autopilot_compid, mavlink.MAV_FRAME_BODY_NED, mask,
@@ -452,7 +452,7 @@ class PymavlinkAdapter(FlightAdapter):
 
     def send_statustext(self, text, severity=mavlink.MAV_SEVERITY_INFO):
         """Somente para o modo captura (nunca quando o VillaNav controla o voo)."""
-        if self._expected_mode is not None or self._armed_by_us:
+        if self._allowed_modes is not None or self._armed_by_us:
             raise FlightError("avisos de texto so no modo captura")
         with self._send_lock:
             self.conn.mav.statustext_send(severity, text[:50].encode("ascii", "replace"))

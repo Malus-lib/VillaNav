@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Mateus Correia
+"""Perfil de veiculo (YAML). Os numeros dos exemplos sao PROVISORIOS, nao validados."""
+
+from dataclasses import dataclass, field
+
+import yaml
+
+ACTIONS = ("pousar", "rtl", "pairar")
+
+# condicao vigiada em voo -> acao padrao (None = usar em_falha da rotina)
+DEFAULT_WATCH = {
+    "bateria": "pousar",
+    "gps": "pousar",
+    "geofence": None,
+    "telemetria": "pousar",
+    "temperatura": None,
+    "duracao": None,
+}
+
+
+class ProfileError(ValueError):
+    pass
+
+
+@dataclass
+class Profile:
+    name: str
+    device: str
+    baud: int
+    max_alt_m: float
+    max_dist_m: float
+    max_speed_ms: float
+    cells: int
+    min_cell_v: float
+    min_remaining_pct: float
+    min_fix: int
+    min_sats: int
+    max_hdop: float
+    max_board_temp_c: float = 80.0
+    required_failsafes: dict = field(default_factory=lambda: {
+        "bateria": True, "radio": True, "gcs": True, "geofence": True})
+    watch: dict = field(default_factory=lambda: dict(DEFAULT_WATCH))
+    camera: dict = field(default_factory=dict)
+    path: str = None
+
+
+def _number(section, key, where, minimum=None, maximum=None, integer=False):
+    if key not in section:
+        raise ProfileError(f"perfil: falta '{where}.{key}'")
+    value = section[key]
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ProfileError(f"perfil: '{where}.{key}' deve ser numero")
+    if minimum is not None and value < minimum:
+        raise ProfileError(f"perfil: '{where}.{key}' menor que {minimum}")
+    if maximum is not None and value > maximum:
+        raise ProfileError(f"perfil: '{where}.{key}' maior que {maximum}")
+    return int(value) if integer else float(value)
+
+
+def load_profile(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = yaml.safe_load(fh)
+    except OSError as exc:
+        raise ProfileError(f"nao foi possivel ler o perfil: {exc}") from exc
+    except yaml.YAMLError as exc:
+        raise ProfileError(f"perfil com YAML invalido: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ProfileError("perfil vazio ou mal formado")
+    known = {"name", "connection", "limits", "battery", "gps", "board", "failsafes",
+             "vigilancia", "camera"}
+    unknown = set(data) - known
+    if unknown:
+        raise ProfileError(f"perfil: chaves desconhecidas: {', '.join(sorted(unknown))}")
+    for key in ("name", "connection", "limits", "battery", "gps"):
+        if key not in data:
+            raise ProfileError(f"perfil: falta a secao '{key}'")
+    conn, limits = data["connection"], data["limits"]
+    battery, gps = data["battery"], data["gps"]
+    if not conn.get("device"):
+        raise ProfileError("perfil: falta 'connection.device'")
+    profile = Profile(
+        name=str(data["name"]),
+        device=str(conn["device"]),
+        baud=int(conn.get("baud", 115200)),
+        max_alt_m=_number(limits, "max_alt_m", "limits", 1),
+        max_dist_m=_number(limits, "max_dist_m", "limits", 1),
+        max_speed_ms=_number(limits, "max_speed_ms", "limits", 0.1),
+        cells=_number(battery, "cells", "battery", 1, 24, integer=True),
+        min_cell_v=_number(battery, "min_cell_v", "battery", 2.5, 4.4),
+        min_remaining_pct=_number(battery, "min_remaining_pct", "battery", 0, 100),
+        min_fix=_number(gps, "min_fix", "gps", 3, integer=True),
+        min_sats=_number(gps, "min_sats", "gps", 0, integer=True),
+        max_hdop=_number(gps, "max_hdop", "gps", 0.1),
+        camera=data.get("camera") or {},
+        path=path,
+    )
+    if "board" in data and "max_temp_c" in data["board"]:
+        profile.max_board_temp_c = _number(data["board"], "max_temp_c", "board", 20, 120)
+    for key, value in (data.get("failsafes") or {}).items():
+        if key not in profile.required_failsafes or not isinstance(value, bool):
+            raise ProfileError(f"perfil: 'failsafes.{key}' invalido")
+        profile.required_failsafes[key] = value
+    for key, value in (data.get("vigilancia") or {}).items():
+        if key not in profile.watch or value not in ACTIONS:
+            raise ProfileError(f"perfil: 'vigilancia.{key}' invalido (use {', '.join(ACTIONS)})")
+        profile.watch[key] = value
+    return profile
