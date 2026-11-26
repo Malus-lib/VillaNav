@@ -1,4 +1,19 @@
-.venv/
+# ambientes e caches
+.venv*/
 __pycache__/
 *.egg-info/
+.pytest_cache/
+build/
+dist/
+# execuções e SITL
 runs/
+logs/
+eeprom.bin
+*.tlog
+*.tlog.raw
+# modelos, pesos e dados (não versionar)
+*.pt
+*.onnx
+*.torchscript
+modelos/
+dados/
