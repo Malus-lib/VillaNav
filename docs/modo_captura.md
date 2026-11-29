@@ -10,7 +10,9 @@ fotografa e georreferencia: **não envia comando de voo, modo, armamento ou par�
 |---|---|
 | `CAM1_TYPE` | 5 (MAVLink) |
 | `SERIAL2_PROTOCOL` | 2 (a porta do computador de bordo; em outra porta o índice muda) |
-Reinicie a Pixhawk depois. Dispare por distância (`DO_SET_CAM_TRIGG_DIST`) ou
+Reinicie a Pixhawk depois. O modo captura **lê** o `CAM1_TYPE` (não grava): se não for 5, avisa
+na estação de solo (`VN AVISO: CAM1_TYPE=0, precisa ser 5`), repete o aviso em solo e **continua
+rodando**. Ele não confere a missão. Dispare por distância (`DO_SET_CAM_TRIGG_DIST`) ou
 `DO_DIGICAM_CONTROL` na missão.
 
 ## Perfil
@@ -24,6 +26,10 @@ Mensagens na estação de solo: `VN captura pronta` (repetida a cada 30 s em sol
 antes de decolar), `VN ERRO:
 ...` na hora, e `VN fotos pedidas N salvas M` a cada 30 s armado e ao desarmar. **Silêncio
 também indica problema.**
+
+O andamento também fica em `runs/capture.json` (situação, fotos pedidas e salvas, pasta, últimos
+avisos), que a tela de Mapeamento da TUI lê sem abrir a porta serial. Para isso a TUI e o serviço
+precisam usar a mesma pasta de projeto.
 
 ## Iniciar sozinho no boot (você instala; o VillaNav não mexe no sistema)
 Arquivo de exemplo: `docs/villanav-captura.service`.

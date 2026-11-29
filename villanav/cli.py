@@ -3,6 +3,7 @@
 """Entrada unica do VillaNav."""
 
 import argparse
+import os
 import sys
 
 from villanav import __version__
@@ -200,7 +201,8 @@ def cmd_capture(args):
     log = Echo(f"{directory}/events.jsonl")
     adapter = PymavlinkAdapter(profile.device, profile.baud, log=log, compid=CAMERA_COMPID)
     mode = CaptureMode(adapter, source, directory, log,
-                       delay_s=float(profile.camera.get("atraso_s", 0.0)))
+                       delay_s=float(profile.camera.get("atraso_s", 0.0)),
+                       state_path=os.path.join(session.runs_root(), "capture.json"))
     mode.install_signals()
     signal.signal(signal.SIGHUP, signal.SIG_IGN)      # segue sem sessao aberta (RF21)
     try:

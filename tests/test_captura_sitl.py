@@ -18,6 +18,7 @@ from tests.sitl import VEHICLE_URL, wait_flight_ready   # noqa: E402
 from tools.gerar_imagens import scene                    # noqa: E402
 from villanav import geo                                 # noqa: E402
 from villanav.camera.sources import Camera, CameraError  # noqa: E402
+from villanav.core import session                          # noqa: E402
 from villanav.flight.pymavlink_adapter import PymavlinkAdapter  # noqa: E402
 
 pytestmark = pytest.mark.sitl
@@ -77,7 +78,8 @@ def test_modo_captura_em_auto_sem_comandar_o_voo(tmp_path):
         process = subprocess.Popen(
             [sys.executable, "-m", "villanav.cli", "captura", "--perfil", str(f.profile),
              "--saida", str(out)], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log,
-            stderr=subprocess.STDOUT, start_new_session=True)
+            stderr=subprocess.STDOUT, start_new_session=True,
+            env=dict(os.environ, VILLANAV_RUNS=str(tmp_path / "runs")))
         try:
             time.sleep(1.0)
             pilot = f.sitl.open_pilot()
@@ -114,6 +116,10 @@ def test_modo_captura_em_auto_sem_comandar_o_voo(tmp_path):
         print(f"{len(rows)} fotos; diferenca para o disparo: media "
               f"{sum(errors) / len(errors):.2f} m, maxima {max(errors):.2f} m")
         assert max(errors) < 3.0
+        assert not any("AVISO" in t for t in texts(pilot)), pilot.messages   # CAM1_TYPE = 5
+        state = session.read_json(str(tmp_path / "runs" / "capture.json"))
+        assert state["status"] == "encerrada" and state["cam1_type"] == 5, state
+        assert state["saved"] == len(rows) and state["directory"] == str(out), state
         summary = [t for t in texts(pilot) if t.startswith("VN fotos pedidas")]
         assert summary and summary[-1] == f"VN fotos pedidas {len(rows)} salvas {len(rows)}"
         # RF20: nenhum comando de voo, modo, armamento ou parametro saiu do VillaNav
@@ -121,6 +127,29 @@ def test_modo_captura_em_auto_sem_comandar_o_voo(tmp_path):
         assert kinds <= {"HEARTBEAT", "COMMAND_LONG", "PARAM_REQUEST_READ", "STATUSTEXT"}, kinds
         commands = {m.command for m in f.proxy.seen if m.get_type() == "COMMAND_LONG"}
         assert commands == {511}, commands               # so o pedido de taxa de mensagens
+
+
+def test_captura_avisa_cam1_type_e_continua(tmp_path):
+    with Flight(tmp_path) as f:                    # SITL com o CAM1_TYPE de fabrica (0)
+        camera(f)
+        process = subprocess.Popen(
+            [sys.executable, "-m", "villanav.cli", "captura", "--perfil", str(f.profile),
+             "--saida", str(tmp_path / "x")], cwd=ROOT, stdout=subprocess.DEVNULL,
+            stderr=subprocess.STDOUT, env=dict(os.environ,
+                                               VILLANAV_RUNS=str(tmp_path / "runs")))
+        try:
+            time.sleep(0.5)
+            pilot = f.sitl.open_pilot()
+            warning = "VN AVISO: CAM1_TYPE=0, precisa ser 5"
+            wait(lambda: warning in texts(pilot), 90, "aviso do CAM1_TYPE")
+            assert process.poll() is None
+            state = session.read_json(str(tmp_path / "runs" / "capture.json"))
+            assert state["status"] == "pronta" and state["cam1_type"] == 0, state
+            process.send_signal(signal.SIGTERM)
+            assert process.wait(20) == 0
+        finally:
+            if process.poll() is None:
+                process.kill()
 
 
 def test_captura_avisa_erro_de_camera(tmp_path):
