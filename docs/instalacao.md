@@ -31,10 +31,6 @@ Estação de solo na TELEM1 (rádio) e computador de bordo na TELEM2 (cabo). Ass
 solo continua se o computador de bordo travar. Alternativa sem rádio: `mavlink-router` no
 computador de bordo (se ele travar, o solo perde a telemetria).
 
-## Alimentação
-Placa, câmera e acelerador precisam de regulador adequado; queda de energia derruba o VillaNav
-em voo.
-
 ## SITL (para treinar sem veículo)
 ```bash
 cd ~/ardupilot && ./waf configure --board sitl && ./waf copter

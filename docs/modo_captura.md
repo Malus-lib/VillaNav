@@ -33,8 +33,8 @@ Arquivo de exemplo: `docs/villanav-captura.service`.
       geo.txt        EPSG:4326, depois: imagem lon lat alt yaw pitch roll
       images/        JPEG com GPS no EXIF
       fotos.jsonl    mesma informação, uma foto por linha
-Para o OpenDroneMap, a pasta é o projeto (o `geo.txt` fica na raiz).
-**O processamento no OpenDroneMap ainda NÃO foi testado.**
+Para o ODM, a pasta é o projeto (o `geo.txt` fica na raiz). **A importação no ODM ainda NÃO foi
+testada.**
 
-A altitude é a do `GLOBAL_POSITION_INT` (AMSL estimada). O atraso da câmera (`atraso_s`) precisa
-ser medido com a sua câmera; o atraso do enlace não é compensado.
+A altitude é a do `GLOBAL_POSITION_INT` (AMSL estimada). Informe em `atraso_s` o atraso da sua
+câmera; o atraso do enlace não é compensado.
