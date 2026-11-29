@@ -4,7 +4,8 @@
 
 from villanav.vision.detector import Detection
 
-# faixas HSV do OpenCV (H de 0 a 179). PROVISORIAS: calibrar com a camera e a luz reais.
+# faixas HSV do OpenCV (H de 0 a 179). Sao um ponto de partida: dependem da camera e da luz.
+# O dono troca ou acrescenta cores no perfil (secao 'cores').
 COLORS = {
     "vermelho": (((0, 120, 70), (10, 255, 255)), ((170, 120, 70), (179, 255, 255))),
     "verde": (((40, 80, 60), (85, 255, 255)),),
@@ -30,15 +31,15 @@ def find_aruco(image, dictionary="DICT_4X4_50"):
     return found
 
 
-def find_color(image, color, min_area_frac=0.002):
+def find_color(image, color, min_area_frac=0.002, colors=COLORS):
     """Manchas da cor pedida, da maior para a menor. A 'confianca' e a fracao preenchida."""
     import cv2
 
-    if color not in COLORS:
-        raise ValueError(f"cor desconhecida: {color}. Use: {', '.join(sorted(COLORS))}")
+    if color not in colors:
+        raise ValueError(f"cor desconhecida: {color}. Use: {', '.join(sorted(colors))}")
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
     mask = None
-    for low, high in COLORS[color]:
+    for low, high in colors[color]:
         part = cv2.inRange(hsv, low, high)
         mask = part if mask is None else cv2.bitwise_or(mask, part)
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN,

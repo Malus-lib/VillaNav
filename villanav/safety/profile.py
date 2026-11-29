@@ -73,6 +73,7 @@ class Profile:
     watch: dict = field(default_factory=lambda: dict(DEFAULT_WATCH))
     camera: dict = field(default_factory=dict)
     gpio: dict = field(default_factory=dict)
+    colors: dict = field(default_factory=dict)     # faixas HSV do dono (somam as padrao)
     allow_skipped_arming_checks: bool = False
     watch_tuning: dict = field(default_factory=lambda: dict(DEFAULT_TUNING))
     path: str = None
@@ -91,6 +92,27 @@ def _number(section, key, where, minimum=None, maximum=None, integer=False):
     return int(value) if integer else float(value)
 
 
+def _colors(section):
+    """cores: {nome: [[[h, s, v], [h, s, v]], ...]} — uma ou mais faixas (minimo, maximo)."""
+    if not isinstance(section, dict):
+        raise ProfileError("perfil: 'cores' deve ser um grupo de nomes")
+    limits = (179, 255, 255)           # escala HSV do OpenCV
+    result = {}
+    for name, ranges in section.items():
+        def valid(point):
+            return isinstance(point, list) and len(point) == 3 and all(
+                isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= top
+                for v, top in zip(point, limits))
+        if not isinstance(ranges, list) or not ranges or not all(
+                isinstance(r, list) and len(r) == 2 and valid(r[0]) and valid(r[1])
+                and all(low <= high for low, high in zip(*r)) for r in ranges):
+            raise ProfileError(f"perfil: 'cores.{name}' deve ser uma lista de faixas "
+                               "[[h, s, v], [h, s, v]] (h de 0 a 179; s e v de 0 a 255; "
+                               "minimo <= maximo)")
+        result[str(name)] = tuple((tuple(low), tuple(high)) for low, high in ranges)
+    return result
+
+
 def load_profile(path):
     try:
         with open(path, encoding="utf-8") as fh:
@@ -103,7 +125,7 @@ def load_profile(path):
         raise ProfileError("perfil vazio ou mal formado")
     known = {"name", "connection", "limits", "battery", "gps", "board", "failsafes",
              "vigilancia", "camera", "gpio", "permitir",
-             "ajustes_vigilancia"}
+             "ajustes_vigilancia", "cores"}
     unknown = set(data) - known
     if unknown:
         raise ProfileError(f"perfil: chaves desconhecidas: {', '.join(sorted(unknown))}")
@@ -165,6 +187,8 @@ def load_profile(path):
     tuning = data.get("ajustes_vigilancia") or {}
     for key in tuning:
         profile.watch_tuning[key] = _number(tuning, key, "ajustes_vigilancia", 0, 600)
+    if data.get("cores") is not None:
+        profile.colors = _colors(data["cores"])
     if data.get("gpio") is not None:
         try:
             profile.gpio = validate_config(data["gpio"])

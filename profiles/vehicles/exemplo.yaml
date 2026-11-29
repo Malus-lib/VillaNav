@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # EXEMPLO. Os numeros NAO foram validados: ajuste ao seu veiculo.
 name: meu_quad
 connection: {device: /dev/ttyAMA0, baud: 921600}
@@ -9,6 +10,8 @@ board: {max_temp_c: 80}
 # vigilancia: {bateria: rtl}       # pousar | rtl | pairar
 # ajustes_vigilancia: {folga_altura_m: 1.5, folga_distancia_m: 3, gps_s: 3}
 # permitir: {armamento_sem_checagens: false}
+# cores:                           # faixas HSV (h 0-179; s, v 0-255) para a sua camera e luz
+#   laranja: [[[11, 150, 100], [19, 255, 255]]]
 # gpio:                            # saidas deste computador; o driver vem de um plugin
 #   reles: {garra: {driver: gpiozero, pino: 17}}          # ver docs/plugins.md
 #   servos: {tampa: {driver: gpiozero, pino: 18}}

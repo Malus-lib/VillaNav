@@ -108,8 +108,9 @@ class FindColor(Block):
 
     def run(self, p, ctx):
         def find(image):
-            from villanav.vision.classic import find_color
-            return find_color(image, p.cor, p.area_minima)
+            from villanav.vision.classic import COLORS, find_color
+            custom = getattr(ctx.services.get("camera"), "colors", {})
+            return find_color(image, p.cor, p.area_minima, {**COLORS, **custom})
 
         return _search(ctx, find, p.tempo_limite_s, p.cor)
 

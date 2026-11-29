@@ -47,6 +47,7 @@ def camera_source(profile):
 def make_camera(profile, header, log, run_dir):
     camera = Camera(camera_source(profile), "video", owner="missao")
     service = CameraService(camera, os.path.join(run_dir or ".", "fotos"), profile.camera)
+    service.colors = profile.colors
 
     def check(report):
         try:

@@ -12,6 +12,11 @@ readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 authors = [{ name = "Mateus Correia" }]
 requires-python = ">=3.10"
+# suporte oficial (testado): 3.10 e 3.13
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = ["pymavlink==2.4.49", "pyserial==3.5", "PyYAML==6.0.4"]
 
 [project.optional-dependencies]
@@ -19,7 +24,8 @@ visao = ["opencv-contrib-python-headless==5.1.0.95", "numpy>=1.23", "piexif==1.1
 onnx = ["onnxruntime==1.23.2"]
 yolo = ["ultralytics==8.4.219"]
 # sugestoes para os drivers de exemplo (plugins/exemplos/saida_*.py)
-gpiozero = ["gpiozero==2.0.1.post3", "lgpio"]
+# o gpiozero precisa tambem do lgpio, que vem do sistema (sem pacote no pip para Python 3.13)
+gpiozero = ["gpiozero==2.0.1.post3"]
 gpiod = ["gpiod==2.6.0"]
 dev = ["pytest==9.2.0", "pytest-timeout==2.4.0"]
 

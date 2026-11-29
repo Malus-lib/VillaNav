@@ -89,7 +89,33 @@ def test_checagens_desligadas_passam_so_com_permissao_no_perfil(stack):
         time.sleep(3)
 
 
-# fica por ultimo: fecha a conexao compartilhada
+# os testes daqui para baixo fecham a conexao compartilhada: ficam por ultimo
+def run_check(tmp_path, capsys, camera):
+    """'check --rotina' com camera de plugin declarada em 'exige'."""
+    profile = tmp_path / "p.yaml"
+    profile.write_text(open(PROFILE).read() + f'camera: {{fonte: "{camera}"}}\n')
+    routine = tmp_path / "r.py"
+    routine.write_text("from villanav.core.routine import Limites, Rotina\n"
+                       "ROTINA = Rotina('c', Limites(8, 15, 1, 60), exige={'camera'})\n"
+                       "def executar(drone):\n    pass\n")
+    code = main(["check", "--perfil", str(profile), "--rotina", str(routine),
+                 "--plugins", "plugins/exemplos"])
+    return code, capsys.readouterr().out
+
+
+def test_comando_check_confere_capacidades_da_rotina(stack, tmp_path, capsys):
+    pytest.importorskip("cv2")
+    vehicle, _ = stack
+    vehicle.close()                      # a porta aceita um cliente por vez
+    time.sleep(1)
+    code, out = run_check(tmp_path, capsys, "teste:verde")
+    assert code == 0 and "camera: quadro de 640x480" in out, out
+    time.sleep(1)
+    code, out = run_check(tmp_path, capsys, "teste:roxo")
+    assert code == 1 and "cor desconhecida" in out, out
+    assert not (tmp_path / "fotos").exists()
+
+
 def test_comando_check(stack, capsys):
     vehicle, _ = stack
     vehicle.close()                      # a porta aceita um cliente por vez

@@ -20,20 +20,29 @@ def cmd_check(args):
     if problem:
         print(problem)
         return 1
-    routine = None
+    routine = services = None
     if args.rotina:
+        from villanav.core.capabilities import build_services
+        from villanav.core.log import EventLog
+        from villanav.core.plugins import load_plugins
         from villanav.core.routine import load_routine
-        routine = load_routine(args.rotina)
+        load_plugins(args.plugins)
+        routine = load_routine(args.rotina).header
+        # as mesmas conferencias que o 'run' faz do que a rotina declara em 'exige'
+        services = build_services(profile, routine, EventLog(), None)
     vehicle = PymavlinkAdapter(profile.device, profile.baud)
     try:
-        vehicle.connect()
-    except FlightError as exc:
-        print(f"CONEXAO: {exc} — voo e captura indisponiveis — ver docs/instalacao.md")
-        return 1
-    try:
-        report = run_preflight(vehicle, profile, routine)
+        try:
+            vehicle.connect()
+        except FlightError as exc:
+            print(f"CONEXAO: {exc} — voo e captura indisponiveis — ver docs/instalacao.md")
+            return 1
+        report = run_preflight(vehicle, profile, routine,
+                               services.checks if services else ())
     finally:
         vehicle.close()
+        if services:
+            services.close()
     print(report.render())
     if report.ok:
         print("\ncheck: nenhum impedimento encontrado (nada foi armado nem alterado)")
@@ -254,7 +263,9 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check", help="preflight somente leitura, sem armar")
     check.add_argument("--perfil", required=True, help="perfil de veiculo (YAML)")
-    check.add_argument("--rotina", help="confere tambem os limites desta rotina")
+    check.add_argument("--rotina",
+                       help="confere tambem os limites e o que a rotina exige (camera, etc.)")
+    check.add_argument("--plugins", help="pasta de plugins (padrao: ./plugins)")
     check.set_defaults(func=cmd_check)
     run = sub.add_parser("run", help="preflight, confirmacao e voo de uma rotina")
     run.add_argument("rotina", help="arquivo .py da rotina")

@@ -36,8 +36,9 @@ class SurveyParams:
     largura_m: float                    # para a direita
     comprimento_m: float                # para a frente
     altura_m: float
-    sobreposicao_frontal: float = 0.75  # PROVISORIO
-    sobreposicao_lateral: float = 0.65  # PROVISORIO
+    # o guia do ODM fala em cerca de 70% ou mais; ajuste ao seu terreno
+    sobreposicao_frontal: float = 0.75
+    sobreposicao_lateral: float = 0.70
     velocidade_ms: float = None
 
 

@@ -25,7 +25,7 @@ def _positions(length, spacing):
 
 
 def plan_survey(largura_m, comprimento_m, altura_m, hfov_graus, aspect,
-                sobreposicao_frontal=0.75, sobreposicao_lateral=0.65):
+                sobreposicao_frontal=0.75, sobreposicao_lateral=0.70):
     """Pontos (frente_m, direita_m) a partir do canto inicial, em zigue-zague."""
     if min(largura_m, comprimento_m, altura_m) <= 0:
         raise ValueError("area e altura devem ser positivas")

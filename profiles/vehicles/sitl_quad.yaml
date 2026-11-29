@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 # Perfil para o SITL (somente simulacao). Valores PROVISORIOS.
 name: sitl_quad
 connection: {device: "tcp:127.0.0.1:5760", baud: 115200}
