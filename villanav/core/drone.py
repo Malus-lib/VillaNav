@@ -51,7 +51,8 @@ class Drone:
         if missing:
             raise BlockError(f"{block.name}(): a rotina precisa declarar em 'exige' e ter "
                              f"disponivel: {', '.join(sorted(missing))}")
-        outer = (ctx.block_name, ctx.block_deadline)
+        outer = (ctx.block_name, ctx.block_deadline, ctx.outer_deadline)
+        ctx.outer_deadline = ctx.block_deadline
         deadline = time.monotonic() + block.timeout(params)
         ctx.block_name = block.name
         ctx.block_deadline = deadline if outer[1] is None else min(deadline, outer[1])
@@ -63,7 +64,7 @@ class Drone:
                           detail=str(exc))
             raise
         finally:
-            ctx.block_name, ctx.block_deadline = outer
+            ctx.block_name, ctx.block_deadline, ctx.outer_deadline = outer
         ctx.log.write("block_end", block=block.name, result="ok")
         return result
 

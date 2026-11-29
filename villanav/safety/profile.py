@@ -32,6 +32,17 @@ DEFAULT_TUNING = {
 }
 
 
+# quando um movimento conta como "chegou", e quanto tempo ele tem para chegar:
+# tempo_base_s + fator_tempo * distancia / velocidade (contando no maximo 2 m/s)
+DEFAULT_ARRIVAL = {
+    "raio_m": 0.7,
+    "altura_m": 0.6,
+    "velocidade_ms": 0.4,
+    "tempo_base_s": 20.0,
+    "fator_tempo": 2.5,
+}
+
+
 # chaves aceitas em cada secao: um nome escrito errado nunca pode virar o padrao em silencio
 SECTION_KEYS = {
     "connection": {"device", "baud"},
@@ -43,6 +54,7 @@ SECTION_KEYS = {
     "camera": {"fonte", "hfov_graus", "atraso_s", "rotacao_graus"},
     "permitir": {"armamento_sem_checagens"},
     "ajustes_vigilancia": set(DEFAULT_TUNING),
+    "chegada": set(DEFAULT_ARRIVAL),
 }
 
 
@@ -76,6 +88,7 @@ class Profile:
     colors: dict = field(default_factory=dict)     # faixas HSV do dono (somam as padrao)
     allow_skipped_arming_checks: bool = False
     watch_tuning: dict = field(default_factory=lambda: dict(DEFAULT_TUNING))
+    arrival: dict = field(default_factory=lambda: dict(DEFAULT_ARRIVAL))
     path: str = None
 
 
@@ -125,7 +138,7 @@ def load_profile(path):
         raise ProfileError("perfil vazio ou mal formado")
     known = {"name", "connection", "limits", "battery", "gps", "board", "failsafes",
              "vigilancia", "camera", "gpio", "permitir",
-             "ajustes_vigilancia", "cores"}
+             "ajustes_vigilancia", "cores", "chegada"}
     unknown = set(data) - known
     if unknown:
         raise ProfileError(f"perfil: chaves desconhecidas: {', '.join(sorted(unknown))}")
@@ -187,6 +200,12 @@ def load_profile(path):
     tuning = data.get("ajustes_vigilancia") or {}
     for key in tuning:
         profile.watch_tuning[key] = _number(tuning, key, "ajustes_vigilancia", 0, 600)
+    arrival = data.get("chegada") or {}
+    # minimos: tolerancia zero nunca e atingida; fator abaixo de 1 nao da tempo de chegar
+    minimum = {"raio_m": 0.1, "altura_m": 0.1, "velocidade_ms": 0.05, "tempo_base_s": 0.0,
+               "fator_tempo": 1.0}
+    for key in arrival:
+        profile.arrival[key] = _number(arrival, key, "chegada", minimum[key], 600)
     if data.get("cores") is not None:
         profile.colors = _colors(data["cores"])
     if data.get("gpio") is not None:

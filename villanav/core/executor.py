@@ -43,6 +43,7 @@ class Executor:
         self.vehicle = VehicleFacade(adapter, header.limites, self.abort_event, log)
         self.vehicle.pre_arm = pre_arm
         self.context = Context(self.vehicle, log, self.abort_event, services)
+        self.context.arrival = dict(profile.arrival)
         self.watch = watch or Watch(adapter, profile, header.limites)
         self.phase = FLYING
         self.reason = ""

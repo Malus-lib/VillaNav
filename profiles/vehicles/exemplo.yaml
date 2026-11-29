@@ -10,6 +10,7 @@ board: {max_temp_c: 80}
 # vigilancia: {bateria: rtl}       # pousar | rtl | pairar
 # ajustes_vigilancia: {folga_altura_m: 1.5, folga_distancia_m: 3, gps_s: 3}
 # permitir: {armamento_sem_checagens: false}
+# chegada: {raio_m: 0.7, altura_m: 0.6, velocidade_ms: 0.4, tempo_base_s: 20, fator_tempo: 2.5}
 # cores:                           # faixas HSV (h 0-179; s, v 0-255) para a sua camera e luz
 #   laranja: [[[11, 150, 100], [19, 255, 255]]]
 # gpio:                            # saidas deste computador; o driver vem de um plugin

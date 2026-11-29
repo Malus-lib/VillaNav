@@ -9,6 +9,7 @@ import time
 from villanav import geo
 from villanav.blocks.base import Aborted, BlockError, LimitExceeded
 from villanav.flight.adapter import MotionInhibited
+from villanav.safety.profile import DEFAULT_ARRIVAL
 
 
 class VehicleFacade:
@@ -146,6 +147,18 @@ class Context:
         self.services = services or {}      # camera, detector etc.
         self.block_name = None
         self.block_deadline = None          # lido pelo supervisor
+        self.outer_deadline = None          # prazo do bloco que chamou o atual, se houver
+        self.arrival = dict(DEFAULT_ARRIVAL)
+
+    def allow(self, seconds):
+        """Garante ao bloco atual pelo menos 'seconds' a partir de agora (movimentos longos).
+        Nunca encurta o prazo, nem passa do prazo do bloco que o chamou."""
+        if self.block_deadline is None:
+            return
+        wanted = time.monotonic() + seconds
+        if self.outer_deadline is not None:
+            wanted = min(wanted, self.outer_deadline)
+        self.block_deadline = max(self.block_deadline, wanted)
 
     @property
     def cancelled(self):

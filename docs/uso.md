@@ -78,6 +78,24 @@ drone.servo("tampa", angulo_graus=90)
 
 Para testar no chão antes de depender, **sem hélices**, siga `teste_raspberry.md` (passos 6 e 7).
 
+## Quando o drone "chegou"
+O `mover`, o `ir_para_gps` e o `levantamento` mandam um **ponto de destino**; quem acelera, freia e
+segura o ponto contra o vento é o ArduPilot. O VillaNav só confere se chegou antes de seguir.
+```yaml
+chegada:                # no perfil; estes são os padrões
+  raio_m: 0.7           # distância horizontal até o ponto
+  altura_m: 0.6         # diferença de altura
+  velocidade_ms: 0.4    # precisa estar andando (na horizontal) mais devagar que isto
+  tempo_base_s: 20      # folga fixa para acelerar, frear e assentar
+  fator_tempo: 2.5      # multiplica o tempo ideal (distância ÷ velocidade, até 2 m/s)
+```
+- Tempo para chegar = `tempo_base_s + fator_tempo × distância ÷ velocidade`. Passou disso, vale o
+  `em_falha` da rotina. A `duracao_max_s` da rotina continua valendo por cima.
+- Tolerância apertada demais pode nunca ser atingida (ruído do GPS, vento); frouxa demais faz a
+  rotina seguir antes da hora. Como cada `mover` parte de onde o drone está, o erro se acumula.
+- A precisão real é a do seu GPS: um GPS comum erra metros.
+- Se o VillaNav cair no meio do movimento, o ArduPilot leva o drone até o último ponto enviado.
+
 ## Cores
 `drone.procurar_cor("vermelho")` conhece `vermelho`, `verde`, `azul` e `amarelo`. **São um ponto de
 partida:** o que a câmera vê depende dela e da luz. No perfil você troca uma cor ou cria outra:
@@ -131,6 +149,7 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `ajustes_vigilancia.bateria_s`, `gps_s`, `geofence_s`, `temperatura_s` | quanto a condição precisa durar | 5, 3, 0.5, 10 |
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
+| `chegada` | tolerâncias e tempo dos movimentos (acima) | 0,7 m; 0,6 m; 0,4 m/s; 20 s; 2,5 |
 | `cores` | faixas HSV próprias (ver Cores) | as quatro padrão |
 | `camera.fonte` | arquivo, pasta, vídeo, índice USB ou `nome:argumento` de um plugin, como `picamera2` (caminho relativo à pasta do perfil) | sem câmera |
 | `camera.hfov_graus` | campo de visão horizontal (necessário no `levantamento`) | nenhum |
