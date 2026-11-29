@@ -1,4 +1,9 @@
-# EXEMPLO, NAO TESTADO. Ajuste usuario e caminhos; depois:
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# EXEMPLO. Conferido num notebook: sintaxe ('systemd-analyze verify', systemd 249) e o mesmo
+# comando como unidade temporaria do usuario, sem terminal, contra o SITL. A inicializacao no
+# boot, com este arquivo instalado, NAO foi testada.
+# Camera de plugin (ex.: CSI com picamera2): acrescente '--plugins plugins/exemplos' ao ExecStart.
+# Ajuste usuario e caminhos; depois:
 #   sudo cp villanav-captura.service /etc/systemd/system/
 #   sudo systemctl enable --now villanav-captura
 [Unit]

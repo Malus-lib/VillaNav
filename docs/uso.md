@@ -5,7 +5,7 @@
 ## Comandos
 | Comando | O que faz |
 |---|---|
-| `villanav check --perfil P.yaml [--rotina R.py]` | preflight somente leitura; não arma |
+| `villanav check --perfil P.yaml [--rotina R.py] [--plugins PASTA]` | preflight somente leitura; não arma. Com `--rotina`, confere também os limites e o que ela exige (câmera, modelo, sensor, relé e servo) |
 | `villanav run R.py --perfil P.yaml --dry-run` | valida rotina e limites sem conectar |
 | `villanav run R.py --perfil P.yaml --simular [--visao achou]` | executa num drone de mentira e lista ações, mensagens e fotos |
 | `villanav run R.py --perfil P.yaml` | preflight, confirmação e voo |
@@ -78,6 +78,27 @@ drone.servo("tampa", angulo_graus=90)
 
 Para testar no chão antes de depender, **sem hélices**, siga `teste_raspberry.md` (passos 6 e 7).
 
+## Cores
+`drone.procurar_cor("vermelho")` conhece `vermelho`, `verde`, `azul` e `amarelo`. **São um ponto de
+partida:** o que a câmera vê depende dela e da luz. No perfil você troca uma cor ou cria outra:
+```yaml
+cores:                              # faixas [[h, s, v] mínimo, [h, s, v] máximo]
+  laranja: [[[11, 150, 100], [19, 255, 255]]]
+  vermelho: [[[0, 150, 80], [8, 255, 255]], [[172, 150, 80], [179, 255, 255]]]
+```
+`h` (matiz) vai de 0 a 179; `s` (saturação) e `v` (brilho), de 0 a 255. Teste no chão antes.
+
+## Classes do `bench`
+| Classe | Significa | Critério (95% das medidas) |
+|---|---|---|
+| A | só movimento | sem OpenCV, ou ArUco em 640×480 acima de 100 ms |
+| B | + visão clássica | ArUco até 100 ms (cerca de 10 imagens por segundo) |
+| C | + detecção neural lenta | modelo até 1000 ms (cerca de 1 imagem por segundo) |
+| D | + detecção quase em tempo real | modelo até 100 ms |
+
+São **indicativas**: números redondos escolhidos para orientar, nunca conferidos numa placa. O que
+vale é o tempo medido com o **seu** modelo (`--modelo`) contra o que a sua missão precisa.
+
 ## Centralizar no alvo
 `drone.centralizar(alvo, velocidade_max_ms=0.4, ganho=2.0, tolerancia=0.08)`, com a câmera para
 baixo. O erro vai de 0 (alvo no meio) a 1 (alvo na borda); a velocidade é
@@ -110,6 +131,7 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `ajustes_vigilancia.bateria_s`, `gps_s`, `geofence_s`, `temperatura_s` | quanto a condição precisa durar | 5, 3, 0.5, 10 |
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
+| `cores` | faixas HSV próprias (ver Cores) | as quatro padrão |
 | `camera.fonte` | arquivo, pasta, vídeo, índice USB ou `nome:argumento` de um plugin, como `picamera2` (caminho relativo à pasta do perfil) | sem câmera |
 | `camera.hfov_graus` | campo de visão horizontal (necessário no `levantamento`) | nenhum |
 | `camera.rotacao_graus` | giro da câmera, horário visto de cima; 90 = topo da imagem para a direita do drone (`centralizar`) | 0 |

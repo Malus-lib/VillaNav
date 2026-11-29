@@ -28,6 +28,10 @@ também indica problema.**
 ## Iniciar sozinho no boot (você instala; o VillaNav não mexe no sistema)
 Arquivo de exemplo: `docs/villanav-captura.service`.
 
+Se o programa falhar, o serviço o inicia de novo, e **cada início grava numa pasta nova** em
+`runs/`: depois de um voo, confira se as fotos ficaram em mais de uma. (Reinício e parada
+conferidos como unidade temporária contra o SITL; nunca no boot de uma placa.)
+
 ## Resultado
     pasta/
       geo.txt        EPSG:4326, depois: imagem lon lat alt yaw pitch roll

@@ -7,8 +7,10 @@ Sem controladora, o voo continua simulado: o SITL roda no seu computador e o Ras
 conecta a ele pela rede. Câmeras, relé e servo são os de verdade. **Nenhum motor é envolvido.**
 
 ## 0. O que anotar antes
-Modelo do Pi e RAM; sistema (`cat /etc/os-release`); `python3 --version` (3.10 ou mais novo);
-modelo das câmeras.
+Modelo do Pi e RAM; sistema (`cat /etc/os-release`); `python3 --version`; modelo das câmeras.
+
+**O VillaNav tem suporte oficial só ao Python 3.10 e 3.13.** Use um sistema com 3.13 (o Raspberry
+Pi OS baseado no Debian Trixie; VERIFICAR). A versão anterior, Bookworm, traz o 3.11, sem suporte.
 
 ## 1. Levar o projeto para o Pi
 O repositório não tem cópia remota. No seu computador:
@@ -20,13 +22,15 @@ No Pi: `git clone villanav.bundle villanav && cd villanav`.
 
 ## 2. Instalar
 ```bash
-sudo apt install python3-picamera2 python3-venv      # camera CSI
+sudo apt install python3-venv python3-picamera2 python3-lgpio   # camera CSI e GPIO
 python3 -m venv --system-site-packages .venv         # para enxergar o picamera2
 .venv/bin/pip install -e '.[visao,gpiozero]'
 .venv/bin/villanav list --plugins plugins/exemplos
 ```
 VERIFICAR e anotar:
-- [ ] o `pip` instalou sem compilar? (em Python 3.13 o `lgpio` não tem pacote pronto)
+- [ ] o `pip` instalou sem compilar?
+- [ ] `.venv/bin/python -c "import lgpio, gpiozero"` funciona? (o `lgpio` vem do sistema: o `pip`
+      não tem pacote pronto para o 3.13)
 - [ ] `.venv/bin/python -c "import picamera2, cv2, numpy"` funciona? O `numpy` do `pip` pode
       conflitar com o do sistema, usado pelo `picamera2`.
 - [ ] espaço em disco e tempo de instalação.
@@ -138,6 +142,29 @@ def executar(drone):
 `.venv/bin/pip install -e '.[yolo]'` (grande) e `.venv/bin/python tools/baixar_modelos.py`;
 depois `rotinas/com_modelo/onibus.py`. Anote o tempo de carga: se passar de 60 s, a confirmação
 expira e o voo é recusado.
+
+## 9. Modo captura com fotos reais e importação no ODM
+As fotos são da câmera de verdade; as posições são as do voo simulado. Não se avalia mapa nenhum,
+só se o ODM **carrega** o que o VillaNav entregou.
+
+1. No SITL do seu computador (passo 7), grave `CAM1_TYPE` = 5 pela estação de solo (porta 5762) e
+   **reinicie o SITL na mesma pasta**: o parâmetro só vale depois de reiniciar.
+2. No Pi, com `camera` no `teste_pi.yaml` (e `hfov_graus`), aponte a câmera para uma cena com
+   detalhes e rode:
+   ```bash
+   .venv/bin/villanav captura --perfil teste_pi.yaml --plugins plugins/exemplos --saida projetos/teste
+   ```
+3. Na estação de solo, espere `VN captura pronta`, envie uma missão AUTO curta com disparo por
+   distância (`DO_SET_CAM_TRIGG_DIST`) e voe no simulador. Ver `modo_captura.md`.
+   - [ ] os avisos `VN ...` apareceram no QGroundControl ou Mission Planner?
+   - [ ] quantas fotos pedidas e quantas salvas?
+4. Copie a pasta `projetos/` para o computador e rode só a etapa de carga do ODM (exige Docker;
+   comando a VERIFICAR na documentação do ODM):
+   ```bash
+   docker run --rm -v "$PWD/projetos:/datasets" opendronemap/odm \
+       --project-path /datasets teste --end-with dataset
+   ```
+   - [ ] terminou sem erro? Leu o `geo.txt` (todas as fotos) e não avisou sobre linhas ou EXIF?
 
 ## Depois
 Traga as anotações, o arquivo do `bench` e as mensagens de erro. Só o que funcionar na placa

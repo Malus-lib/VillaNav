@@ -19,7 +19,7 @@ guia é executado por `tests/test_guia_plugins.py`, com peças falsas no lugar d
 
 ## Onde o VillaNav procura plugins
 - na pasta `plugins/` do diretório de onde você o executa (carregada sozinha);
-- na pasta dada em `--plugins CAMINHO` (`run`, `captura`, `bench`, `list`);
+- na pasta dada em `--plugins CAMINHO` (`check`, `run`, `captura`, `bench`, `list`);
 - em pacotes instalados, pelo entry point `villanav.blocks`.
 
 `villanav list --plugins PASTA` mostra os blocos carregados.
