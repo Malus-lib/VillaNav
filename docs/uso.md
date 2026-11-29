@@ -74,9 +74,11 @@ drone.servo("tampa", angulo_graus=90)
   **não** é o número do pino no conector. Servo usa o PWM de hardware (`/sys/class/pwm`), que você
   habilita na placa. Permissões e ajustes do sistema são seus.
 - O `check` só confere se a saída existe, tem permissão e está livre: **não aciona nada**.
-- O VillaNav só aciona quando a rotina manda; **ao abortar, não mexe em nada**.
-- Ao fim da missão o relé é liberado (o estado depois disso depende da placa) e o PWM do servo
-  continua ligado no último ângulo.
+- O VillaNav aciona quando a rotina manda. Opcionalmente, o perfil diz o estado final de cada saída
+  (`ao_terminar: ligado` ou `desligado` no relé; `ao_terminar_graus: 0` no servo), aplicado **só
+  quando a rotina conclui**. **Ao abortar, falhar ou o piloto assumir, não mexe em nada.**
+- Ao fim da missão o relé é liberado, então **o estado dele depois disso depende da placa**,
+  mesmo com `ao_terminar`. O PWM do servo continua ligado no último ângulo.
 - A alimentação de relés e servos é por sua conta; pinos da placa
   só fornecem sinal.
 
@@ -125,6 +127,9 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `battery.min_cell_flight_v` | abaixo disso, em voo, o VillaNav age | 3.5 (provisório) |
 | `battery.min_remaining_flight_pct` | idem, carga restante | 25 (provisório) |
 | `failsafes.<bateria\|radio\|gcs\|geofence>` | `false` transforma bloqueio em aviso | `true` |
+| `permitir.armamento_sem_checagens` | aceita voar com checagens de armamento do ArduPilot desativadas (por sua conta; pede confirmação à parte) | `false` |
+| `ajustes_vigilancia.folga_altura_m`, `folga_distancia_m` | folga além dos limites da rotina antes de agir | 1.5, 3 |
+| `ajustes_vigilancia.bateria_s`, `gps_s`, `geofence_s`, `temperatura_s` | quanto a condição precisa durar | 5, 3, 0.5, 10 |
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
 | `camera.fonte` | arquivo, pasta, vídeo, índice USB, `picamera2` ou `nome:argumento` de um plugin (caminho relativo à pasta do perfil) | sem câmera |

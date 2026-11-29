@@ -4,7 +4,7 @@
 """Baixa os modelos publicos usados nos exemplos para modelos/ e confere o SHA-256.
 
 Licencas: yolox_nano.onnx — projeto YOLOX, Apache-2.0 (VERIFICAR se vale para os pesos);
-yolo11n.pt — Ultralytics, AGPL-3.0. Os arquivos nao vao para o repositorio.
+yolo26n.pt — Ultralytics, AGPL-3.0. Os arquivos nao vao para o repositorio.
 """
 
 import hashlib
@@ -16,9 +16,9 @@ MODELS = {
         "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/"
         "yolox_nano.onnx",
         "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d"),
-    "yolo11n.pt": (
-        "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
-        "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"),
+    "yolo26n.pt": (
+        "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt",
+        "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef"),
 }
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ def make(temperature=lambda: 40.0):
     adapter.age = lambda name: 0.1
     adapter.t.alt_rel, adapter.t.fix_type, adapter.t.ekf_flags = 4.0, 6, 831
     watch = Watch(adapter, load_profile(PROFILE), Limites(8, 15, 2, 100), temperature)
-    watch.HOLD_S = dict.fromkeys(Watch.HOLD_S, 0.0)
+    watch.hold_s = dict.fromkeys(watch.hold_s, 0.0)
     return adapter, watch, Fake(adapter)
 
 
@@ -94,7 +94,7 @@ def test_temperatura_duracao_e_telemetria():
 
 def test_condicao_precisa_persistir():
     adapter, watch, vehicle = make()
-    watch.HOLD_S["bateria"] = 60.0
+    watch.hold_s["bateria"] = 60.0
     adapter.t.voltage = 9.0
     assert watch.check(vehicle, "pousar") is None
 

@@ -17,7 +17,7 @@ import traceback
 
 from villanav.core import session
 from villanav.core.capabilities import build_services
-from villanav.core.executor import FINAL_PHASES, Executor
+from villanav.core.executor import DONE, FINAL_PHASES, Executor
 from villanav.core.log import EventLog
 from villanav.core.plugins import load_plugins
 from villanav.core.routine import file_digest, load_routine
@@ -146,6 +146,8 @@ def run_mission(run_dir):
         log.event(f"missao '{loaded.header.nome}' iniciada")
         phase = executor.run()
         reason = executor.reason
+        if phase == DONE and "gpio" in services.objects:
+            services.objects["gpio"].finish(log)
     except Exception as exc:
         if publisher.executor is None:
             reason = str(exc) if isinstance(exc, (Blocked, FlightError, ValueError)) \

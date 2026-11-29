@@ -10,6 +10,8 @@ import sys
 import termios
 import time
 
+from villanav.safety.preflight import ARMING_CHECKS_ITEM, OK
+
 CONFIRM_GROUPS = ("GPS", "Bateria", "Failsafes", "Radio", "Rotina")
 VALID_S = 60.0
 
@@ -30,7 +32,10 @@ def confirm(report, routine_name, read_at):
     if not sys.stdin.isatty():
         print("A confirmacao exige um terminal interativo. Nada foi armado.")
         return False
-    for group in CONFIRM_GROUPS:
+    groups = CONFIRM_GROUPS
+    if any(i.name == ARMING_CHECKS_ITEM and i.status != OK for i in report.items):
+        groups = ("Veiculo",) + groups      # voar sem as checagens exige confirmar a parte
+    for group in groups:
         items = [i for i in report.items if i.group == group]
         if not items:
             continue

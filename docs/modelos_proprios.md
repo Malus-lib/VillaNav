@@ -6,7 +6,7 @@ sabe rodar o arquivo do modelo e devolver `(classe, confiança, caixa)`.
 **Atenção:** um arquivo `.pt` do PyTorch pode executar código ao ser carregado. Só use modelos
 em que você confia e confira a **licença dos pesos**.
 
-Exemplo curto pronto: `rotinas/com_modelo/onibus.py` (usa o `yolo11n.pt`).
+Exemplo curto pronto: `rotinas/com_modelo/onibus.py` (usa o `yolo26n.pt`).
 
 ## Na rotina
 ```python
@@ -14,12 +14,12 @@ ROTINA = Rotina(
     nome="achar_onibus",
     limites=Limites(8, 15, 1.0, 120),
     exige={"camera", "detector"},
-    modelos={"../modelos/yolo11n.pt": ["bus"]},   # caminho relativo à pasta da rotina
+    modelos={"../modelos/yolo26n.pt": ["bus"]},   # caminho relativo à pasta da rotina
 )
 
 def executar(drone):
     drone.decolar(altura_m=5)
-    alvo = drone.procurar(modelo="../modelos/yolo11n.pt", classe="bus", tempo_limite_s=15)
+    alvo = drone.procurar(modelo="../modelos/yolo26n.pt", classe="bus", tempo_limite_s=15)
     if alvo:
         drone.centralizar(alvo)
     drone.pousar()
@@ -63,6 +63,6 @@ for d in create_detector("modelos/yolox_nano.onnx").infer(cv2.imread("foto.jpg")
 | Arquivo | Origem | Licença |
 |---|---|---|
 | `yolox_nano.onnx` | release 0.1.1rc0 de Megvii-BaseDetection/YOLOX | código Apache-2.0 (VERIFICAR os pesos) |
-| `yolo11n.pt` | release v8.3.0 de ultralytics/assets | AGPL-3.0 |
+| `yolo26n.pt` | release v8.4.0 de ultralytics/assets | AGPL-3.0 |
 
 NCNN, Hailo e RKNN são extensões futuras: não há adaptador para eles.

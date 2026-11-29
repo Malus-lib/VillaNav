@@ -69,7 +69,10 @@ def _show(value, fmt="{}"):
     return "sem dado" if value is None else fmt.format(value)
 
 
-def check_vehicle(adapter, report):
+ARMING_CHECKS_ITEM = "checagens de armamento"
+
+
+def check_vehicle(adapter, report, allow_skipped=False):
     t = adapter.telemetry()
     report.add("Veiculo", "autopiloto", True, "ArduPilot multirrotor "
                f"(sysid {adapter.sysid}, MAV_TYPE {adapter.vehicle_type})")
@@ -83,12 +86,17 @@ def check_vehicle(adapter, report):
             report.add("Veiculo", "mensagem do ArduPilot", False, text)
     skip = adapter.get_param("ARMING_SKIPCHK")
     if skip is not None:
-        report.add("Veiculo", "checagens de armamento", skip == 0,
-                   "nenhuma desativada" if skip == 0 else f"ARMING_SKIPCHK={skip:g}")
+        complete = skip == 0
+        value = "nenhuma desativada" if complete else f"ARMING_SKIPCHK={skip:g}"
+        limit = ""
     else:
         check = adapter.get_param("ARMING_CHECK")
-        report.add("Veiculo", "checagens de armamento", check == 1,
-                   _show(check, "ARMING_CHECK={:g}"), "1 (todas)")
+        complete, value, limit = check == 1, _show(check, "ARMING_CHECK={:g}"), "1 (todas)"
+    # so o dono, no perfil, pode aceitar; sem o parametro lido, continua bloqueando
+    accepted = allow_skipped and not complete and value != _show(None)
+    if accepted:
+        value += " — CHECAGENS DESATIVADAS, aceitas pelo perfil"
+    report.add("Veiculo", ARMING_CHECKS_ITEM, complete, value, limit, warn_only=accepted)
 
 
 def check_gps(adapter, profile, report):
@@ -247,7 +255,7 @@ def run_preflight(adapter, profile, routine=None, capabilities=()):
     """Roda todas as checagens. capabilities: funcoes f(report) das capacidades exigidas."""
     wait_for_data(adapter)
     report = Report()
-    check_vehicle(adapter, report)
+    check_vehicle(adapter, report, profile.allow_skipped_arming_checks)
     check_gps(adapter, profile, report)
     check_battery(adapter, profile, report)
     check_failsafes(adapter, profile, report, routine.limites if routine else None)

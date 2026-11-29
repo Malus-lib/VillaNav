@@ -21,7 +21,7 @@ from villanav.core.plugins import load_plugins                 # noqa: E402
 from villanav.vision.registry import create_detector           # noqa: E402
 
 YOLOX = os.path.join(ROOT, "modelos", "yolox_nano.onnx")
-ULTRA = os.path.join(ROOT, "modelos", "yolo11n.pt")
+ULTRA = os.path.join(ROOT, "modelos", "yolo26n.pt")
 EXAMPLES = os.path.join(ROOT, "plugins", "exemplos")
 needs_models = pytest.mark.skipif(not (os.path.exists(YOLOX) and os.path.exists(ULTRA)),
                                   reason="rode tools/baixar_modelos.py")

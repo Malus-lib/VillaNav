@@ -11,11 +11,6 @@ import time
 from villanav import geo
 from villanav.safety import preflight as pf
 
-# folga alem dos limites da rotina antes de agir (ultrapassagem normal do controlador)
-ALT_MARGIN_M = 1.5
-DIST_MARGIN_M = 3.0
-
-
 def board_temperature_c():
     """Maior temperatura das zonas termicas do computador de bordo, ou None."""
     values = []
@@ -31,15 +26,16 @@ def board_temperature_c():
 
 
 class Watch:
-    # condicao -> segundos de persistencia
-    HOLD_S = {"bateria": 5.0, "gps": 3.0, "geofence": 0.5, "telemetria": 0.0,
-              "temperatura": 10.0, "duracao": 0.0}
-
     def __init__(self, adapter, profile, limits, temperature=board_temperature_c):
         self.adapter = adapter
         self.profile = profile
         self.limits = limits
         self.temperature = temperature
+        self.tuning = profile.watch_tuning
+        # condicao -> segundos de persistencia
+        self.hold_s = {name: self.tuning[f"{name}_s"]
+                       for name in ("bateria", "gps", "geofence", "temperatura")}
+        self.hold_s.update(telemetria=0.0, duracao=0.0)
         self._since = {}
         self._temp = (0.0, None)
 
@@ -58,11 +54,11 @@ class Watch:
             found["gps"] = f"GPS sem fix suficiente (tipo {t.fix_type})"
         elif flags is not None and (not flags & pf.EKF_POS_HORIZ_ABS or flags & pf.EKF_CONST_POS):
             found["gps"] = f"EKF sem posicao (flags={flags})"
-        if t.alt_rel is not None and t.alt_rel > self.limits.altura_max_m + ALT_MARGIN_M:
+        if t.alt_rel is not None and t.alt_rel > self.limits.altura_max_m + self.tuning["folga_altura_m"]:
             found["geofence"] = f"altura {t.alt_rel:.1f} m acima do limite"
         if t.lat is not None and vehicle.home is not None:
             distance = geo.distance_m(*vehicle.home, t.lat, t.lon)
-            if distance > self.limits.distancia_max_m + DIST_MARGIN_M:
+            if distance > self.limits.distancia_max_m + self.tuning["folga_distancia_m"]:
                 found["geofence"] = f"a {distance:.1f} m do ponto de partida"
         now = time.monotonic()
         if now - self._temp[0] > 2.0:
@@ -83,7 +79,7 @@ class Watch:
                 del self._since[name]
         for name, text in found.items():
             since = self._since.setdefault(name, now)
-            if now - since >= self.HOLD_S[name]:
+            if now - since >= self.hold_s[name]:
                 return name, text, self.profile.watch.get(name) or em_falha
         return None
 

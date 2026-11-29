@@ -5,13 +5,13 @@
 Preparar:  pip install -e '.[visao,yolo]'
            python tools/baixar_modelos.py
 Rodar:     villanav run rotinas/com_modelo/onibus.py --perfil PERFIL_COM_CAMERA
-O modelo (YOLO11 nano, AGPL-3.0) vem de fora do nucleo; troque pelo seu. Para um formato sem
+O modelo (YOLO26 nano, AGPL-3.0) vem de fora do nucleo; troque pelo seu. Para um formato sem
 adaptador pronto, veja plugins/exemplos/adaptador_yolox.py.
 """
 
 from villanav.core.routine import Limites, Rotina
 
-MODELO = "../../modelos/yolo11n.pt"      # relativo a pasta desta rotina
+MODELO = "../../modelos/yolo26n.pt"      # relativo a pasta desta rotina
 
 ROTINA = Rotina(
     nome="onibus",

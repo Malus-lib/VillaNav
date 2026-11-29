@@ -193,3 +193,24 @@ def test_nucleo_importa_sem_gpiod():
     import subprocess
     code = "import sys, villanav.cli, villanav.core.drone; assert 'gpiod' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], check=True, cwd=os.getcwd())
+
+
+def test_estado_final_do_perfil(board, tmp_path):
+    config = gpio.validate_config({"reles": {"a": {"linha": 1, "chip": str(tmp_path / "gpiochip0"),
+                                                   "ao_terminar": "desligado"},
+                                             "b": {"linha": 2}},
+                                   "servos": {"s": {"canal": 1, "ao_terminar_graus": 180}}})
+    out = gpio.Outputs(config)
+    out.finish(EventLog())
+    (kind, lines), = board.calls                     # so o rele que declarou estado
+    assert kind == "request" and lines[1]["output_value"] == "off"
+    assert (board.channel / "duty_cycle").read_text() == "2000000"
+
+
+@pytest.mark.parametrize("section", [
+    {"reles": {"a": {"linha": 1, "ao_terminar": True}}},
+    {"servos": {"s": {"canal": 0, "ao_terminar_graus": 200}}},
+])
+def test_estado_final_errado_e_recusado(section):
+    with pytest.raises(ValueError):
+        gpio.validate_config(section)

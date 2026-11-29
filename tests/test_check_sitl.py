@@ -68,6 +68,28 @@ def test_falha_simulada_bloqueia(stack, param, bad, good, expected):
         time.sleep(3)
 
 
+def test_checagens_desligadas_passam_so_com_permissao_no_perfil(stack):
+    vehicle, pilot = stack
+    profile = load_profile(PROFILE)
+    profile.allow_skipped_arming_checks = True
+    pilot.set_param("ARMING_SKIPCHK", 2)
+    try:
+        deadline = time.monotonic() + 25
+        report = None
+        while time.monotonic() < deadline:
+            time.sleep(2)
+            report = run_preflight(vehicle, profile)
+            item = next(i for i in report.items if i.name == "checagens de armamento")
+            if report.ok and item.status == "AVISO":
+                break
+        assert report.ok and item.status == "AVISO", report.render()
+        assert "Veiculo: checagens de armamento" in failures(vehicle)    # sem a permissao
+    finally:
+        pilot.set_param("ARMING_SKIPCHK", 0)
+        time.sleep(3)
+
+
+# fica por ultimo: fecha a conexao compartilhada
 def test_comando_check(stack, capsys):
     vehicle, _ = stack
     vehicle.close()                      # a porta aceita um cliente por vez

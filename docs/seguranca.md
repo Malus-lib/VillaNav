@@ -29,6 +29,7 @@ nenhum comando. Um desarme não pedido encerra a execução, sem rearmar.
   estimada. Configure a geofence do ArduPilot.
 - Com `em_falha="pairar"`, o drone fica parado no ar até o piloto agir ou um Ctrl+C.
 - Relés e servos (`gpio`) não são acionados nem desfeitos ao abortar.
+- As folgas e os tempos abaixo são os padrões; o perfil pode mudá-los (`ajustes_vigilancia`).
 - RTL sobe até `RTL_ALT`, que pode ser maior que a altura máxima da rotina.
 
 ## Vigilância em voo

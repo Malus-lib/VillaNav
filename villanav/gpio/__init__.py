@@ -6,8 +6,9 @@ Rele: libgpiod (pacote 'gpiod'), em qualquer Linux com /dev/gpiochipN.
 Servo: PWM de hardware do kernel, em /sys/class/pwm. Habilitar o PWM na placa e dar
 permissao sao ajustes do sistema, feitos por voce.
 
-A checagem so le: nada e acionado antes de a rotina mandar, e o VillaNav nunca aciona nada
-por conta propria (nem ao abortar). NAO TESTADO em hardware: nenhum sinal eletrico foi
+A checagem so le: nada e acionado antes de a rotina mandar. Se o perfil declarar um estado
+final ('ao_terminar'), ele e aplicado quando a rotina CONCLUI; ao abortar, falhar ou o piloto
+assumir, o VillaNav nao aciona nada. NAO TESTADO em hardware: nenhum sinal eletrico foi
 medido; o estado dos pinos depois que o programa encerra depende da placa (VERIFICAR).
 A alimentacao de reles e servos e responsabilidade de quem monta.
 """
@@ -21,8 +22,9 @@ PWM_ROOT = "/sys/class/pwm"
 PERIOD_NS = 20_000_000           # 50 Hz, o usual em servos
 WARNING = "saida do computador de bordo: NAO e critica para o voo"
 
-RELAY_KEYS = {"chip", "linha", "ativo_baixo"}
-SERVO_KEYS = {"pwmchip", "canal", "pulso_min_us", "pulso_max_us", "angulo_max_graus"}
+RELAY_KEYS = {"chip", "linha", "ativo_baixo", "ao_terminar"}
+SERVO_KEYS = {"pwmchip", "canal", "pulso_min_us", "pulso_max_us", "angulo_max_graus",
+              "ao_terminar_graus"}
 
 
 class GpioError(RuntimeError):
@@ -54,6 +56,8 @@ def validate_config(section):
                 or not isinstance(item["ativo_baixo"], bool):
             raise ValueError(f"'gpio.reles.{name}' precisa de 'linha' (inteiro); 'ativo_baixo' "
                              "e true ou false")
+        if item.get("ao_terminar") not in (None, "ligado", "desligado"):
+            raise ValueError(f"'gpio.reles.{name}.ao_terminar' e 'ligado' ou 'desligado'")
     for name, item in result["servos"].items():
         item.setdefault("pwmchip", 0)
         item.setdefault("pulso_min_us", 1000)
@@ -66,6 +70,11 @@ def validate_config(section):
                 or not item["angulo_max_graus"] > 0:
             raise ValueError(f"'gpio.servos.{name}' precisa de 'canal' (inteiro) e de "
                              "0 < pulso_min_us < pulso_max_us < 20000")
+        final = item.get("ao_terminar_graus")
+        if final is not None and (isinstance(final, bool) or not isinstance(final, (int, float))
+                                  or not 0 <= final <= item["angulo_max_graus"]):
+            raise ValueError(f"'gpio.servos.{name}.ao_terminar_graus' fora de 0 a "
+                             "angulo_max_graus")
     return result
 
 
@@ -177,6 +186,23 @@ class Outputs:
             _write(os.path.join(channel, "enable"), 1)
         except OSError as exc:
             raise GpioError(f"servo '{name}': {exc}") from exc
+
+    def finish(self, log):
+        """Estados finais do perfil. So para rotina concluida; uma falha vira aviso no log."""
+        actions = [(f"rele '{n}' {i['ao_terminar']}", self.set_relay, n,
+                    i["ao_terminar"] == "ligado")
+                   for n, i in self.config.get("reles", {}).items() if i.get("ao_terminar")]
+        actions += [(f"servo '{n}' em {i['ao_terminar_graus']:g} graus", self.set_servo, n,
+                     i["ao_terminar_graus"])
+                    for n, i in self.config.get("servos", {}).items()
+                    if i.get("ao_terminar_graus") is not None]
+        for text, act, name, value in actions:
+            try:
+                act(name, value)
+            except GpioError as exc:
+                log.event(f"ao terminar: FALHOU {text}: {exc}")
+            else:
+                log.event(f"ao terminar: {text}")
 
     def close(self):
         """Libera as linhas. O PWM do servo e deixado como esta."""

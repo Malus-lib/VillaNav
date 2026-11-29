@@ -21,6 +21,17 @@ DEFAULT_WATCH = {
 }
 
 
+# folgas alem dos limites da rotina e tempo que cada condicao precisa durar antes de agir
+DEFAULT_TUNING = {
+    "folga_altura_m": 1.5,
+    "folga_distancia_m": 3.0,
+    "bateria_s": 5.0,
+    "gps_s": 3.0,
+    "geofence_s": 0.5,
+    "temperatura_s": 10.0,
+}
+
+
 # chaves aceitas em cada secao: um nome escrito errado nunca pode virar o padrao em silencio
 SECTION_KEYS = {
     "connection": {"device", "baud"},
@@ -30,6 +41,8 @@ SECTION_KEYS = {
     "gps": {"min_fix", "min_sats", "max_hdop"},
     "board": {"max_temp_c"},
     "camera": {"fonte", "hfov_graus", "atraso_s", "rotacao_graus"},
+    "permitir": {"armamento_sem_checagens"},
+    "ajustes_vigilancia": set(DEFAULT_TUNING),
 }
 
 
@@ -60,6 +73,8 @@ class Profile:
     watch: dict = field(default_factory=lambda: dict(DEFAULT_WATCH))
     camera: dict = field(default_factory=dict)
     gpio: dict = field(default_factory=dict)
+    allow_skipped_arming_checks: bool = False
+    watch_tuning: dict = field(default_factory=lambda: dict(DEFAULT_TUNING))
     path: str = None
 
 
@@ -87,7 +102,8 @@ def load_profile(path):
     if not isinstance(data, dict):
         raise ProfileError("perfil vazio ou mal formado")
     known = {"name", "connection", "limits", "battery", "gps", "board", "failsafes",
-             "vigilancia", "camera", "gpio"}
+             "vigilancia", "camera", "gpio", "permitir",
+             "ajustes_vigilancia"}
     unknown = set(data) - known
     if unknown:
         raise ProfileError(f"perfil: chaves desconhecidas: {', '.join(sorted(unknown))}")
@@ -142,6 +158,13 @@ def load_profile(path):
         if key not in profile.watch or value not in ACTIONS:
             raise ProfileError(f"perfil: 'vigilancia.{key}' invalido (use {', '.join(ACTIONS)})")
         profile.watch[key] = value
+    allowed = (data.get("permitir") or {}).get("armamento_sem_checagens", False)
+    if not isinstance(allowed, bool):
+        raise ProfileError("perfil: 'permitir.armamento_sem_checagens' e true ou false")
+    profile.allow_skipped_arming_checks = allowed
+    tuning = data.get("ajustes_vigilancia") or {}
+    for key in tuning:
+        profile.watch_tuning[key] = _number(tuning, key, "ajustes_vigilancia", 0, 600)
     if data.get("gpio") is not None:
         try:
             profile.gpio = validate_config(data["gpio"])
