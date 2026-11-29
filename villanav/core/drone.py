@@ -9,7 +9,7 @@ import dataclasses
 import math
 import time
 
-from villanav.blocks import movement, sensors, vision  # noqa: F401  (registram os blocos)
+from villanav.blocks import movement, outputs, sensors, vision  # noqa: F401  (registram os blocos)
 from villanav.blocks.base import REGISTRY, BlockError
 
 

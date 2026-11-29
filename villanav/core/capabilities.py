@@ -33,7 +33,7 @@ class Services:
 
 
 def _load_factories():
-    for module in ("villanav.vision.services",):
+    for module in ("villanav.vision.services", "villanav.gpio"):
         try:
             __import__(module)
         except ModuleNotFoundError as exc:

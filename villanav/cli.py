@@ -73,7 +73,7 @@ def _dry_run(args, profile, loaded):
     from villanav.vision.simulated import simulated_services
     log = EventLog()
     try:
-        trace = simulate(loaded, log, simulated_services(loaded.header, args.visao))
+        trace = simulate(loaded, log, simulated_services(loaded.header, args.visao, profile))
     except Exception as exc:
         print(f"\ndry-run: a rotina falhou no simulador: {type(exc).__name__}: {exc}")
         return 1
@@ -174,7 +174,7 @@ def cmd_follow(args):
 
 
 def cmd_list(args):
-    from villanav.blocks import movement, sensors, vision  # noqa: F401
+    from villanav.core import drone  # noqa: F401  (registra os blocos)
     from villanav.blocks.base import REGISTRY
     from villanav.core.plugins import load_plugins
     load_plugins(args.plugins)

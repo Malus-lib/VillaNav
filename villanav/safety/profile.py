@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 import yaml
 
+from villanav.gpio import validate_config
+
 ACTIONS = ("pousar", "rtl", "pairar")
 
 # condicao vigiada em voo -> acao padrao (None = usar em_falha da rotina)
@@ -57,6 +59,7 @@ class Profile:
         "bateria": True, "radio": True, "gcs": True, "geofence": True})
     watch: dict = field(default_factory=lambda: dict(DEFAULT_WATCH))
     camera: dict = field(default_factory=dict)
+    gpio: dict = field(default_factory=dict)
     path: str = None
 
 
@@ -84,7 +87,7 @@ def load_profile(path):
     if not isinstance(data, dict):
         raise ProfileError("perfil vazio ou mal formado")
     known = {"name", "connection", "limits", "battery", "gps", "board", "failsafes",
-             "vigilancia", "camera"}
+             "vigilancia", "camera", "gpio"}
     unknown = set(data) - known
     if unknown:
         raise ProfileError(f"perfil: chaves desconhecidas: {', '.join(sorted(unknown))}")
@@ -139,4 +142,9 @@ def load_profile(path):
         if key not in profile.watch or value not in ACTIONS:
             raise ProfileError(f"perfil: 'vigilancia.{key}' invalido (use {', '.join(ACTIONS)})")
         profile.watch[key] = value
+    if data.get("gpio") is not None:
+        try:
+            profile.gpio = validate_config(data["gpio"])
+        except ValueError as exc:
+            raise ProfileError(f"perfil: {exc}") from exc
     return profile

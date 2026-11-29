@@ -3,7 +3,9 @@
 """Servicos de visao falsos para 'run --simular'."""
 
 
-def simulated_services(header, result):
+def simulated_services(header, result, profile=None):
     services = {name: result for name in header.exige if name != "position"}
     services["simulacao"] = result
+    if profile is not None:
+        services["saidas"] = profile.gpio       # para validar nomes de rele e servo
     return services
