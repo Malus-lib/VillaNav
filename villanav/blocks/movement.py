@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Blocos de movimento: decolar, mover, ir_para, ir_para_gps, girar, esperar, pairar,
+"""Blocos de movimento: decolar, mover, ir_para_gps, girar, esperar, pairar,
 pousar, rtl. Servem tambem de exemplo para quem for criar blocos."""
 
 import math
@@ -55,59 +55,54 @@ class Takeoff(Block):
         ctx.vehicle.set_speed(ctx.vehicle.limits.velocidade_max_ms)
 
 
+def _one_direction(block, params, first, second):
+    """Valor com sinal a partir de dois nomes opostos, ambos so positivos."""
+    values = getattr(params, first), getattr(params, second)
+    for name, other, value in ((first, second, values[0]), (second, first, values[1])):
+        if value < 0:
+            raise BlockError(f"{block}(): '{name}' nao pode ser negativo; use '{other}'")
+    if values[0] and values[1]:
+        raise BlockError(f"{block}(): use '{first}' ou '{second}', nao os dois")
+    return values[0] - values[1]
+
+
 @dataclass
 class MoveParams:
     frente_m: float = 0.0
+    tras_m: float = 0.0
     direita_m: float = 0.0
+    esquerda_m: float = 0.0
     cima_m: float = 0.0
+    baixo_m: float = 0.0
     velocidade_ms: float = None
+
+
+def _displacement(p):
+    return (_one_direction("mover", p, "frente_m", "tras_m"),
+            _one_direction("mover", p, "direita_m", "esquerda_m"),
+            _one_direction("mover", p, "cima_m", "baixo_m"))
 
 
 @register
 class Move(Block):
-    """Desloca em relacao a posicao e a frente atuais do drone."""
+    """Anda a partir da posicao atual, em relacao a frente do drone, sem virar o nariz."""
     name = "mover"
     Params = MoveParams
     requires = frozenset({"position"})
     timeout_s = 180.0
 
     def plan(self, p, ctx):
-        return {"deslocamento_m": math.hypot(p.frente_m, p.direita_m), "subida_m": p.cima_m}
+        forward, right, up = _displacement(p)
+        return {"deslocamento_m": math.hypot(forward, right), "subida_m": up}
 
     def run(self, p, ctx):
+        forward, right, up = _displacement(p)
         t = ctx.vehicle.telemetry()
         if t.lat is None or t.heading is None:
             raise BlockError("sem posicao ou proa")
-        north, east = geo.body_to_north_east(p.frente_m, p.direita_m, t.heading)
+        north, east = geo.body_to_north_east(forward, right, t.heading)
         lat, lon = geo.offset_latlon(t.lat, t.lon, north, east)
-        _goto_and_wait(ctx, lat, lon, t.alt_rel + p.cima_m,
-                       p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
-
-
-@dataclass
-class GotoParams:
-    norte_m: float
-    leste_m: float
-    altura_m: float
-    velocidade_ms: float = None
-
-
-@register
-class Goto(Block):
-    """Vai a um ponto em metros a partir do ponto de decolagem."""
-    name = "ir_para"
-    Params = GotoParams
-    requires = frozenset({"position"})
-    timeout_s = 180.0
-
-    def plan(self, p, ctx):
-        return {"altura_m": p.altura_m, "distancia_m": math.hypot(p.norte_m, p.leste_m)}
-
-    def run(self, p, ctx):
-        if ctx.vehicle.home is None:
-            raise BlockError("decole antes de ir_para")
-        lat, lon = geo.offset_latlon(*ctx.vehicle.home, p.norte_m, p.leste_m)
-        _goto_and_wait(ctx, lat, lon, p.altura_m,
+        _goto_and_wait(ctx, lat, lon, t.alt_rel + up,
                        p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
 
 
@@ -133,24 +128,26 @@ class GotoGps(Block):
 
 @dataclass
 class YawParams:
-    graus: float
+    direita_graus: float = 0.0
+    esquerda_graus: float = 0.0
 
 
 @register
 class Yaw(Block):
-    """Gira em relacao a proa atual: positivo = sentido horario."""
+    """Gira o nariz a partir da proa atual, ate 180 graus."""
     name = "girar"
     Params = YawParams
     timeout_s = 30.0
 
     def run(self, p, ctx):
-        if not -180.0 <= p.graus <= 180.0:
-            raise BlockError("girar() aceita de -180 a 180 graus")
+        degrees = _one_direction("girar", p, "direita_graus", "esquerda_graus")
+        if not 0 < abs(degrees) <= 180.0:
+            raise BlockError("girar(): informe direita_graus ou esquerda_graus, de 0 a 180")
         t = ctx.vehicle.telemetry()
         if t.heading is None:
             raise BlockError("sem proa")
-        target = (t.heading + p.graus) % 360
-        ctx.vehicle.set_yaw(abs(p.graus), relative=True, clockwise=p.graus >= 0)
+        target = (t.heading + degrees) % 360
+        ctx.vehicle.set_yaw(abs(degrees), relative=True, clockwise=degrees > 0)
         ctx.wait_for(lambda t: t.heading is not None
                      and abs((t.heading - target + 180) % 360 - 180) < 5.0, 25.0, "girar")
 

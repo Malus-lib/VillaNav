@@ -45,7 +45,7 @@ class SimAdapter:
         self.t.alt_rel, self.t.landed_state = alt, 2
         self.trace.append(f"decolar {alt:g} m")
 
-    def goto_global(self, lat, lon, alt):
+    def goto_global(self, lat, lon, alt, heading):
         self.t.lat, self.t.lon, self.t.alt_rel = lat, lon, alt
         north, east = geo.north_east_m(*HOME, lat, lon)
         self.trace.append(f"ir para norte={north:.1f} leste={east:.1f} altura={alt:.1f}")

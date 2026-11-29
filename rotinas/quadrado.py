@@ -17,5 +17,5 @@ def executar(drone):
     for lado in range(4):
         drone.registrar(f"lado {lado + 1} de 4")
         drone.mover(frente_m=5)
-        drone.girar(graus=90)
+        drone.girar(direita_graus=90)
     drone.pousar()

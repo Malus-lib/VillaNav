@@ -22,5 +22,5 @@ def executar(drone):
             drone.capturar_foto()
     else:
         drone.mover(frente_m=4)
-        drone.ir_para(norte_m=0, leste_m=0, altura_m=4)
+        drone.mover(tras_m=4)
     drone.pousar()

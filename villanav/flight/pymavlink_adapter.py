@@ -457,16 +457,17 @@ class PymavlinkAdapter(FlightAdapter):
         self.command(mavlink.MAV_CMD_NAV_TAKEOFF, [0, 0, 0, 0, 0, 0, float(alt_m)],
                      what="decolar", guard=self._guard_motion)
 
-    def goto_global(self, lat, lon, alt_rel_m):
-        mask = 0b0000110111111000  # so posicao
+    def goto_global(self, lat, lon, alt_rel_m, heading_deg):
+        # posicao e proa; sem a proa o ArduPilot vira o nariz para o destino
+        mask = 0b0000100111111000
         with self._send_lock, _link_errors():
             self._guard_motion()
             self.conn.mav.set_position_target_global_int_send(
                 0, self.sysid, self.autopilot_compid,
                 mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, mask,
                 int(round(lat * 1e7)), int(round(lon * 1e7)), float(alt_rel_m),
-                0, 0, 0, 0, 0, 0, 0, 0)
-        self.log.write("goto", lat=lat, lon=lon, alt=alt_rel_m)
+                0, 0, 0, 0, 0, 0, math.radians(heading_deg), 0)
+        self.log.write("goto", lat=lat, lon=lon, alt=alt_rel_m, heading=heading_deg)
 
     def velocity_body(self, forward, right, down, yaw_rate_deg=0.0):
         """Velocidade no referencial do drone. Reenviar a cada 1 s (GUID_TIMEOUT)."""

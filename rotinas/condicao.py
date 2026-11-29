@@ -19,8 +19,8 @@ def executar(drone):
     if drone.bateria_v > TENSAO_MINIMA_V:
         drone.registrar("bateria boa: avanco 6 m")
         drone.mover(frente_m=6)
-        drone.ir_para(norte_m=0, leste_m=0, altura_m=4)
+        drone.mover(tras_m=6)
     else:
         drone.registrar("bateria baixa: so giro")
-        drone.girar(graus=90)
+        drone.girar(direita_graus=90)
     drone.pousar()

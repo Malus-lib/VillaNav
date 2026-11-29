@@ -81,7 +81,7 @@ def test_comando_rejeitado_ack_negativo(tmp_path):
 @pytest.mark.parametrize("mode", [LOITER, LAND])
 def test_piloto_muda_de_modo(tmp_path, mode):
     body = "drone.decolar(altura_m=4)\nwhile True:\n    drone.mover(frente_m=6)\n    " \
-           "drone.mover(frente_m=-6)"
+           "drone.mover(tras_m=6)"
     with Flight(tmp_path, proxy=True) as f:
         f.start(body)
         f.wait_airborne()

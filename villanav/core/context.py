@@ -91,8 +91,12 @@ class VehicleFacade:
         self._call(self._adapter.takeoff, alt_m)
 
     def goto(self, lat, lon, alt_m):
+        """Vai ao ponto mantendo o nariz onde esta; so set_yaw (girar) muda a proa."""
         self.check_target(lat, lon, alt_m)
-        self._call(self._adapter.goto_global, lat, lon, alt_m)
+        heading = self.telemetry().heading
+        if heading is None:
+            raise BlockError("sem proa")
+        self._call(self._adapter.goto_global, lat, lon, alt_m, heading)
 
     def velocity(self, forward=0.0, right=0.0, down=0.0, yaw_rate_deg=0.0):
         """Velocidade no referencial do drone; reenviar a cada menos de 1 s."""
