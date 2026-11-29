@@ -16,8 +16,6 @@ python3 -m venv .venv                       # Python 3.10 ou mais novo
 .venv/bin/villanav check --perfil profiles/vehicles/exemplo.yaml
 ```
 Instalar exige internet: faça antes de ir ao campo. Atualize só manualmente, nunca armado.
-(`instalar.sh`, `villanav instalar` e `villanav configurar`, propostos no plano, **não foram
-implementados**.)
 
 ## UART
 A porta e a forma de habilitá-la mudam de placa para placa. No Raspberry Pi 5 a UART dos pinos
@@ -39,7 +37,3 @@ cd ~/ardupilot && ./waf configure --board sitl && ./waf copter
 # em outro terminal
 villanav run rotinas/quadrado.py --perfil profiles/vehicles/sitl_quad.yaml
 ```
-
-## Regulamentação
-Voar exige cumprir as regras locais (no Brasil: ANAC, DECEA, Anatel). É responsabilidade de quem
-opera; este projeto não as pesquisou.

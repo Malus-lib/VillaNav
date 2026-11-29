@@ -6,6 +6,8 @@ sabe rodar o arquivo do modelo e devolver `(classe, confiança, caixa)`.
 **Atenção:** um arquivo `.pt` do PyTorch pode executar código ao ser carregado. Só use modelos
 em que você confia e confira a **licença dos pesos**.
 
+Exemplo curto pronto: `rotinas/com_modelo/onibus.py` (usa o `yolo11n.pt`).
+
 ## Na rotina
 ```python
 ROTINA = Rotina(

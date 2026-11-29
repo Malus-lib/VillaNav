@@ -2,15 +2,16 @@
 # Copyright (C) 2026 Mateus Correia
 """Exemplo curto com modelo publico pre-treinado: se a camera vir um onibus, fotografa.
 
-Preparar:  python tools/baixar_modelos.py
-Rodar:     villanav run rotinas/com_modelo/onibus.py --perfil PERFIL_COM_CAMERA \\
-               --plugins plugins/exemplos
-O modelo e o adaptador vem de fora do nucleo; troque os dois pelos seus.
+Preparar:  pip install -e '.[visao,yolo]'
+           python tools/baixar_modelos.py
+Rodar:     villanav run rotinas/com_modelo/onibus.py --perfil PERFIL_COM_CAMERA
+O modelo (YOLO11 nano, AGPL-3.0) vem de fora do nucleo; troque pelo seu. Para um formato sem
+adaptador pronto, veja plugins/exemplos/adaptador_yolox.py.
 """
 
 from villanav.core.routine import Limites, Rotina
 
-MODELO = "../../modelos/yolox_nano.onnx"      # relativo a pasta desta rotina
+MODELO = "../../modelos/yolo11n.pt"      # relativo a pasta desta rotina
 
 ROTINA = Rotina(
     nome="onibus",

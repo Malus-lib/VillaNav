@@ -115,6 +115,6 @@ def test_dry_run_do_exemplo(tmp_path):
         fh.write(f'camera: {{fonte: "{folder}"}}\n')
     result = subprocess.run(
         [sys.executable, "-m", "villanav.cli", "run", "rotinas/com_modelo/onibus.py",
-         "--perfil", str(profile), "--plugins", "plugins/exemplos", "--dry-run"],
+         "--perfil", str(profile), "--dry-run"],
         cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
