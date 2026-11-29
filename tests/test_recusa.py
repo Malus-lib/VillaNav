@@ -3,6 +3,7 @@
 """RF3: recusar outro autopiloto ou tipo de veiculo (HEARTBEAT falso por UDP)."""
 
 import threading
+from contextlib import contextmanager
 
 import pytest
 from pymavlink import mavutil
@@ -11,14 +12,20 @@ from villanav.flight.adapter import FlightError
 from villanav.flight.pymavlink_adapter import PymavlinkAdapter
 
 
-@pytest.mark.parametrize("vehicle_type,autopilot,texto", [
-    (mavutil.mavlink.MAV_TYPE_QUADROTOR, mavutil.mavlink.MAV_AUTOPILOT_PX4, "ArduPilot"),
-    (mavutil.mavlink.MAV_TYPE_FIXED_WING, mavutil.mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA,
-     "multirrotor"),
-])
-def test_recusa(vehicle_type, autopilot, texto):
+ARDUPILOT = mavutil.mavlink.MAV_AUTOPILOT_ARDUPILOTMEGA
+MULTIRROTORES = ["TRICOPTER", "QUADROTOR", "COAXIAL", "HEXAROTOR", "OCTOROTOR", "DECAROTOR",
+                 "DODECAROTOR"]
+OUTROS = ["FIXED_WING", "HELICOPTER", "GROUND_ROVER", "SUBMARINE", "VTOL_TILTROTOR"]
+
+
+def mav_type(name):
+    return getattr(mavutil.mavlink, "MAV_TYPE_" + name)
+
+
+@contextmanager
+def veiculo_falso(vehicle_type, autopilot, port):
     stop = threading.Event()
-    fake = mavutil.mavlink_connection("udpout:127.0.0.1:14661", source_system=1,
+    fake = mavutil.mavlink_connection(f"udpout:127.0.0.1:{port}", source_system=1,
                                       source_component=1)
 
     def beat():
@@ -29,12 +36,31 @@ def test_recusa(vehicle_type, autopilot, texto):
     thread = threading.Thread(target=beat, daemon=True)
     thread.start()
     try:
-        with pytest.raises(FlightError, match=texto):
-            PymavlinkAdapter("udpin:127.0.0.1:14661").connect(timeout=10)
+        yield PymavlinkAdapter(f"udpin:127.0.0.1:{port}")
     finally:
         stop.set()
         thread.join(2)
         fake.close()
+
+
+@pytest.mark.parametrize("vehicle_type,autopilot,texto", [
+    (mav_type("QUADROTOR"), mavutil.mavlink.MAV_AUTOPILOT_PX4, "ArduPilot"),
+    *[(mav_type(name), ARDUPILOT, "multirrotor") for name in OUTROS],
+])
+def test_recusa(vehicle_type, autopilot, texto):
+    with veiculo_falso(vehicle_type, autopilot, 14661) as vehicle:
+        with pytest.raises(FlightError, match=texto):
+            vehicle.connect(timeout=10)
+
+
+@pytest.mark.parametrize("name", MULTIRROTORES)
+def test_multirrotor_aceito(name):
+    with veiculo_falso(mav_type(name), ARDUPILOT, 14663) as vehicle:
+        try:
+            vehicle.connect(timeout=10)
+            assert vehicle.vehicle_type == mav_type(name)
+        finally:
+            vehicle.close()
 
 
 def test_conexao_tcp_fechada_nao_gira_em_falso_e_reconecta(capfd):

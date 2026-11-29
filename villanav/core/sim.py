@@ -11,6 +11,7 @@ from villanav import geo
 from villanav.blocks.base import BlockError
 from villanav.core.context import Context, VehicleFacade
 from villanav.core.drone import Drone
+from villanav.core.log import EventLog
 from villanav.flight.pymavlink_adapter import LANDED_ON_GROUND, Telemetry
 
 HOME = (-22.0, -47.9)
@@ -91,9 +92,23 @@ class SimContext(Context):
             raise BlockError(f"no simulador a condicao nao foi atendida: {what}")
 
 
+class _TraceLog(EventLog):
+    """Poe as mensagens ao operador na lista de acoes, na ordem em que acontecem."""
+
+    def __init__(self, log, trace):
+        super().__init__()
+        self._log, self._trace = log, trace
+
+    def write(self, kind, **data):
+        if kind == "event":
+            self._trace.append(f"msg: {data['message']}")
+        return self._log.write(kind, **data)
+
+
 def simulate(loaded, log, services=None):
-    """Executa a rotina no drone simulado; devolve a lista de acoes."""
+    """Executa a rotina no drone simulado; devolve a lista de acoes e mensagens."""
     adapter = SimAdapter()
+    log = _TraceLog(log, adapter.trace)
     event = threading.Event()
     vehicle = VehicleFacade(adapter, loaded.header.limites, event, log)
     context = SimContext(vehicle, log, event, services)

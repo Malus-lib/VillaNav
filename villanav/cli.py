@@ -77,7 +77,7 @@ def _dry_run(args, profile, loaded):
     except Exception as exc:
         print(f"\ndry-run: a rotina falhou no simulador: {type(exc).__name__}: {exc}")
         return 1
-    print("\nacoes no drone simulado:")
+    print("\nacoes e mensagens no drone simulado:")
     for line in trace:
         print(f"  - {line}")
     return 0

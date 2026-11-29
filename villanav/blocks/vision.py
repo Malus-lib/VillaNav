@@ -3,8 +3,9 @@
 """Blocos de visao: procurar_aruco, procurar_cor, procurar (modelo neural) e centralizar.
 
 'centralizar' supoe a camera apontada para baixo, com o topo da imagem para a frente do
-drone (ou girada conforme 'camera.rotacao_graus' no perfil). Testado apenas com imagens de
-arquivo: o laco fechado (o drone se movendo e a imagem mudando) NAO foi testado.
+drone. Camera montada girada: 'camera.rotacao_graus' no perfil, em graus no sentido horario
+visto de cima (90 = o topo da imagem aponta para a direita do drone).
+'ganho' e 'tolerancia' dependem do drone e da camera: ajuste aos seus.
 """
 
 import math
@@ -39,7 +40,9 @@ def _search(ctx, find, timeout_s, label):
     """Procura ate o tempo limite. Devolve Target ou None."""
     if _simulated(ctx) is not None:
         if _simulated(ctx) != "achou":
+            ctx.log.event(f"'{label}' nao encontrado (simulado)")
             return None
+        ctx.log.event(f"alvo '{label}' encontrado (simulado)")
         return Target(label, 1.0, (300, 220, 340, 260), (640, 480), find)
     camera = _camera(ctx)
     end = _now() + timeout_s
@@ -151,12 +154,23 @@ def image_to_body(dx, dy, rotation_deg):
             forward * math.sin(a) + right * math.cos(a))
 
 
+def center_velocity(dx, dy, rotation_deg, max_speed_ms, gain):
+    """(frente, direita) em m/s: proporcional ao erro, nunca acima da velocidade maxima."""
+    forward, right = image_to_body(dx, dy, rotation_deg)
+    error = math.hypot(forward, right)
+    if error == 0.0:
+        return 0.0, 0.0
+    scale = max_speed_ms * min(1.0, gain * error) / error
+    return forward * scale, right * scale
+
+
 @dataclass
 class CenterParams:
     alvo: object
     velocidade_max_ms: float = 0.4
     tolerancia: float = 0.08        # fracao de meia imagem
     tempo_limite_s: float = 30.0
+    ganho: float = 2.0              # velocidade maxima a partir de erro 1/ganho (meia imagem = 1)
 
 
 @register
@@ -172,6 +186,8 @@ class Center(Block):
     def run(self, p, ctx):
         if p.alvo is None or not isinstance(p.alvo, Target):
             raise BlockError("centralizar() precisa de um alvo devolvido por procurar...()")
+        if p.ganho <= 0:
+            raise BlockError("centralizar(): 'ganho' deve ser maior que zero")
         if _simulated(ctx) is not None:
             ctx.log.event("centralizado (simulado)")
             return True
@@ -206,10 +222,8 @@ class Center(Block):
                     ctx.sleep(0.1)
                     continue
                 good = 0
-                forward, right = image_to_body(dx, dy, rotation)
-                scale = p.velocidade_max_ms * min(1.0, math.hypot(forward, right) / 0.5) \
-                    / math.hypot(forward, right)
-                ctx.vehicle.velocity(forward * scale, right * scale, 0.0)
+                forward, right = center_velocity(dx, dy, rotation, p.velocidade_max_ms, p.ganho)
+                ctx.vehicle.velocity(forward, right, 0.0)
                 ctx.sleep(0.1)
             ctx.log.event("tempo esgotado sem centralizar")
             return False

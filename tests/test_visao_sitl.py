@@ -23,12 +23,12 @@ HOME = (-22.0, -47.9)
 LAND = 9
 
 
-def with_camera(flight, image):
+def with_camera(flight, image, rotation=0):
     folder = flight.tmp / "camera"
     folder.mkdir()
     cv2.imwrite(str(folder / "q.png"), image)
     with open(flight.profile, "a") as fh:
-        fh.write(f'camera: {{fonte: "{folder}", hfov_graus: 62}}\n')
+        fh.write(f'camera: {{fonte: "{folder}", hfov_graus: 62, rotacao_graus: {rotation}}}\n')
     return folder / "q.png"
 
 
@@ -75,9 +75,11 @@ def test_condicao_sem_alvo_segue_o_outro_ramo(tmp_path):
         assert f.finish()["phase"] == "concluido" and "ramo: nao achou" in f.messages()
 
 
-def test_centralizar_anda_para_o_lado_do_alvo(tmp_path):
+# alvo acima e a direita na imagem; com a camera a 90 graus isso e atras e a direita
+@pytest.mark.parametrize("rotation,north_sign", [(0, 1), (90, -1)])
+def test_centralizar_anda_para_o_lado_do_alvo(tmp_path, rotation, north_sign):
     with Flight(tmp_path) as f:
-        with_camera(f, scene((480, 120), color=(0, 0, 220)))     # a frente e a direita
+        with_camera(f, scene((480, 120), color=(0, 0, 220)), rotation)
         start(f, "drone.decolar(altura_m=4)\n"
                  "alvo = drone.procurar_cor('vermelho')\n"
                  "ok = drone.centralizar(alvo, velocidade_max_ms=0.5, tempo_limite_s=8)\n"
@@ -90,7 +92,7 @@ def test_centralizar_anda_para_o_lado_do_alvo(tmp_path):
         assert "centralizado=False" in f.messages()
         text = f.messages().split("norte=")[1].split(" |")[0]
         north, east = float(text.split()[0]), float(text.split("leste=")[1])
-        assert north > 1.0 and east > 1.0, (north, east)      # heading inicial = norte
+        assert north * north_sign > 1.0 and east > 1.0, (north, east)      # heading inicial = norte
 
 
 def test_alvo_perdido_para_o_drone(tmp_path):
