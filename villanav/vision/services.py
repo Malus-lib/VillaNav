@@ -38,7 +38,7 @@ def camera_source(profile):
     if source is None:
         raise ValueError("o perfil nao tem 'camera.fonte'")
     text = str(source)
-    if text == "picamera2" or text.isdigit() or text.startswith("/dev/") or is_registered(text):
+    if text.isdigit() or text.startswith("/dev/") or is_registered(text):
         return text
     return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(profile.path)), text))
 

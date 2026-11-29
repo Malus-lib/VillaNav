@@ -69,20 +69,19 @@ def test_pairar_e_panorama_em_voo(tmp_path):
     ("drone.servo('t', angulo_graus=0)\nraise RuntimeError('x')", "1000000"),   # falha: nao
 ])
 def test_estado_final_so_quando_a_rotina_conclui(tmp_path, body, expected):
-    channel = tmp_path / "sys" / "pwmchip0" / "pwm0"              # PWM falso: nenhum pino real
+    root = tmp_path / "sys"                                       # PWM falso: nenhum pino real
+    channel = root / "pwmchip0" / "pwm0"
     channel.mkdir(parents=True)
     (channel.parent / "npwm").write_text("1")
     (channel.parent / "export").write_text("")
     for name in ("period", "duty_cycle", "enable"):
         (channel / name).write_text("0")
-    plugins = tmp_path / "plugins"
-    plugins.mkdir()
-    (plugins / "pwm_falso.py").write_text(
-        f"from villanav import gpio\ngpio.PWM_ROOT = {str(tmp_path / 'sys')!r}\n")
     with Flight(tmp_path) as f:
         with open(f.profile, "a") as fh:
-            fh.write("gpio: {servos: {t: {canal: 0, ao_terminar_graus: 180}}}\n")
-        f.start(body, plugins=str(plugins), extra=", exige={'gpio'}")
+            fh.write("gpio: {servos: {t: {driver: pwm_kernel, canal: 0, ao_terminar_graus: 180, "
+                     f"raiz: {root}}}}}}}\n")
+        f.start(body, plugins=os.path.join(ROOT, "plugins", "exemplos"),
+                extra=", exige={'gpio'}")
         f.wait(lambda: f.state().get("final"), 120, "fim")
         f.finish()
         assert (channel / "duty_cycle").read_text() == expected, f.messages()

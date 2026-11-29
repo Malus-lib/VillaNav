@@ -9,6 +9,6 @@ board: {max_temp_c: 80}
 # vigilancia: {bateria: rtl}       # pousar | rtl | pairar
 # ajustes_vigilancia: {folga_altura_m: 1.5, folga_distancia_m: 3, gps_s: 3}
 # permitir: {armamento_sem_checagens: false}
-# gpio:                            # saidas nos pinos DESTE computador (ver docs/uso.md)
-#   reles: {garra: {chip: /dev/gpiochip0, linha: 17, ativo_baixo: false}}
-#   servos: {tampa: {pwmchip: 0, canal: 0, pulso_min_us: 1000, pulso_max_us: 2000}}
+# gpio:                            # saidas deste computador; o driver vem de um plugin
+#   reles: {garra: {driver: gpiozero, pino: 17}}          # ver docs/plugins.md
+#   servos: {tampa: {driver: gpiozero, pino: 18}}

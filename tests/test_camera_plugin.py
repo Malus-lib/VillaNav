@@ -81,7 +81,7 @@ def test_camera_que_falha_ou_levanta_vira_erro():
         CAMERAS.pop("quebrada")
 
 
-@pytest.mark.parametrize("name", ["", "a:b", "3", "picamera2"])
+@pytest.mark.parametrize("name", ["", "a:b", "3", "/dev/x"])
 def test_nome_reservado_e_recusado(name):
     with pytest.raises(ValueError, match="invalido"):
         register_camera(name)(object)
@@ -90,3 +90,44 @@ def test_nome_reservado_e_recusado(name):
 def test_sem_o_plugin_a_mensagem_ajuda():
     with pytest.raises(CameraError, match="--plugins"):
         Camera("inexistente:x")
+
+
+def test_picamera2_entra_por_plugin(monkeypatch):
+    """Com uma biblioteca FALSA: o picamera2 real nunca foi executado."""
+    import sys
+    import types
+
+    import numpy as np
+
+    calls = []
+
+    class Fake:
+        def create_video_configuration(self, main):
+            return main
+
+        def configure(self, config):
+            calls.append(config["format"])
+
+        def start(self):
+            calls.append("start")
+
+        def capture_array(self):
+            return np.zeros((480, 640, 3), np.uint8)
+
+        def stop(self):
+            calls.append("stop")
+
+        def close(self):
+            calls.append("close")
+
+    module = types.ModuleType("picamera2")
+    module.Picamera2 = Fake
+    monkeypatch.setitem(sys.modules, "picamera2", module)
+    load_plugins(EXAMPLES)
+    camera = Camera("picamera2")
+    assert camera.read().image.shape == (480, 640, 3)
+    camera.close()
+    assert calls == ["RGB888", "start", "stop", "close"]
+    monkeypatch.setitem(sys.modules, "picamera2", None)          # biblioteca ausente
+    with pytest.raises(CameraError, match="picamera2"):
+        Camera("picamera2")

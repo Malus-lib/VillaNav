@@ -2,8 +2,9 @@
 # Copyright (C) 2026 Mateus Correia
 """Camada unica de camera. So este modulo abre dispositivos (RF23, RF25).
 
-Fontes: arquivo de imagem, pasta de imagens, arquivo de video, camera USB (V4L2),
-picamera2 e as registradas por plugins (register_camera). USB e CSI estao NAO TESTADAS.
+Fontes do nucleo, que servem em qualquer computador: arquivo de imagem, pasta de imagens,
+arquivo de video e camera USB (V4L2, NAO TESTADA). As demais, de uma placa especifica, entram
+por plugin (register_camera); ex.: plugins/exemplos/camera_picamera2.py.
 """
 
 import glob
@@ -50,7 +51,7 @@ def register_camera(name):
     mais nova (ou None se a camera falhou), e close().
     """
     def decorator(cls):
-        if not name or ":" in name or name.isdigit() or name == "picamera2":
+        if not name or ":" in name or name.isdigit() or name.startswith("/"):
             raise ValueError(f"nome de camera invalido: {name!r}")
         if name in CAMERAS and CAMERAS[name].__qualname__ != cls.__qualname__:
             raise ValueError(f"camera '{name}' ja registrada")
@@ -169,17 +170,6 @@ def _usb(index):
                       capture.release)
 
 
-def _picamera():
-    try:
-        from picamera2 import Picamera2
-    except ImportError as exc:
-        raise CameraError("picamera2 nao instalado (Raspberry Pi OS)") from exc
-    camera = Picamera2()
-    camera.configure(camera.create_video_configuration(main={"format": "RGB888"}))
-    camera.start()
-    return LiveSource(camera.capture_array, camera.stop)
-
-
 def _plugin(text):
     name, _, argument = text.partition(":")
     try:
@@ -205,8 +195,6 @@ def _make(spec, fps):
     text = str(spec)
     if is_registered(text):
         return _plugin(text)
-    if text == "picamera2":
-        return _picamera()
     if text.isdigit() or text.startswith("/dev/video"):
         return _usb(int(text.replace("/dev/video", "")))
     if not os.path.exists(text):

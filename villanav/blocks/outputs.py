@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Blocos 'rele' e 'servo': saidas nos pinos do computador de bordo (ver villanav/gpio)."""
+"""Blocos 'rele' e 'servo': saidas do computador de bordo (drivers por plugin, ver
+villanav/gpio)."""
 
 from dataclasses import dataclass
 
@@ -14,7 +15,9 @@ def _drive(ctx, kind, name, check, act):
         if "simulacao" in ctx.services:
             config = ctx.services.get("saidas")
             if config is not None:
-                check(gpio.find(config, kind, name))
+                item = gpio.find(config, kind, name)
+                check(item)
+                gpio.create_driver(kind, name, item)       # confere driver e opcoes
             return " (simulado)"
         act(ctx.services["gpio"])
         return ""
@@ -58,6 +61,6 @@ class Servo(Block):
 
     def run(self, p, ctx):
         suffix = _drive(ctx, "servos", p.nome,
-                        lambda item: gpio.pulse_ns(item, p.angulo_graus),
+                        lambda item: gpio.check_angle(item, p.angulo_graus),
                         lambda out: out.set_servo(p.nome, p.angulo_graus))
         ctx.log.event(f"servo '{p.nome}' em {p.angulo_graus:g} graus{suffix}")

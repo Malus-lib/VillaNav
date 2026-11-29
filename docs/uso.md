@@ -53,52 +53,30 @@ A direção está no nome e os valores são **sempre positivos**:
 - Pode combinar direções: `mover(frente_m=3, direita_m=2)` vai em linha reta, na diagonal.
 - O drone ainda depende de bússola (ou outra fonte de proa) calibrada e de GPS.
 
-## Relé e servo nos pinos do computador de bordo (EXPERIMENTAL)
+## Relé e servo no computador de bordo (EXPERIMENTAL)
 **Nunca testado numa placa.** Não faça carga ou segurança depender disto antes de testar na sua.
-O `check` pode dizer "disponível" e o canal falhar no voo (reservado por um driver do sistema), e
-um canal em uso por **outro programa** é sobrescrito (o `check` avisa quando o canal já está em
-uso; depois de uma missão sua, esse aviso é esperado).
 
+O VillaNav **não traz biblioteca de GPIO**. Escolha um driver de exemplo ou escreva o seu
+(`plugins.md`) e rode com `--plugins`.
 ```yaml
-gpio:                                   # no perfil
-  reles:  {garra: {chip: /dev/gpiochip0, linha: 17, ativo_baixo: false}}
-  servos: {tampa: {pwmchip: 0, canal: 0, pulso_min_us: 1000, pulso_max_us: 2000,
-                   angulo_max_graus: 180}}
+gpio:                                   # no perfil; cada saida diz o driver
+  reles:  {garra: {driver: gpiozero, pino: 17}}
+  servos: {tampa: {driver: gpiozero, pino: 18, angulo_max_graus: 180}}
 ```
 ```python
 # no cabecalho: exige={"gpio"}
 drone.rele("garra", ligado=True)
 drone.servo("tampa", angulo_graus=90)
 ```
-- Relé usa `gpiod` (`pip install villanav[gpio]`); `linha` é o número da linha no `gpiochip`, que
-  **não** é o número do pino no conector. Servo usa o PWM de hardware (`/sys/class/pwm`), que você
-  habilita na placa. Permissões e ajustes do sistema são seus.
-- O `check` só confere se a saída existe, tem permissão e está livre: **não aciona nada**.
-- O VillaNav aciona quando a rotina manda. Opcionalmente, o perfil diz o estado final de cada saída
-  (`ao_terminar: ligado` ou `desligado` no relé; `ao_terminar_graus: 0` no servo), aplicado **só
-  quando a rotina conclui**. **Ao abortar, falhar ou o piloto assumir, não mexe em nada.**
-- Ao fim da missão o relé é liberado, então **o estado dele depois disso depende da placa**,
-  mesmo com `ao_terminar`. O PWM do servo continua ligado no último ângulo.
-- A alimentação de relés e servos é por sua conta; pinos da placa
-  só fornecem sinal.
+- Antes do voo, o `run` pede ao driver que confira cada saída **sem acionar**.
+- O VillaNav aciona quando a rotina manda. Opcionalmente, o perfil diz o estado final de cada
+  saída (`ao_terminar: ligado` ou `desligado` no relé; `ao_terminar_graus: 0` no servo),
+  aplicado **só quando a rotina conclui**. **Ao abortar, falhar ou o piloto assumir, não mexe em
+  nada.**
+- O que acontece com o pino depois que o programa encerra depende da biblioteca e da placa.
+- A alimentação de relés e servos é por sua conta; pinos da placa só fornecem sinal.
 
-### Testar no chão antes de depender
-**Sem hélices.** A rotina abaixo não decola nem arma; ela passa pelo mesmo `check` e pela mesma
-confirmação de um voo.
-```python
-from villanav.core.routine import Limites, Rotina
-
-ROTINA = Rotina(nome="teste_saidas", limites=Limites(2, 2, 1, 60), exige={"gpio"})
-
-def executar(drone):
-    drone.servo("tampa", angulo_graus=0)
-    drone.rele("garra", ligado=True)
-    drone.esperar(segundos=3)
-    drone.servo("tampa", angulo_graus=90)
-    drone.rele("garra", ligado=False)
-```
-Confira: o relé e o servo se mexem como esperado; o que acontece com eles quando o programa
-termina e quando você aperta `Ctrl+C`; se o servo treme.
+Para testar no chão antes de depender, **sem hélices**, siga `teste_raspberry.md` (passos 6 e 7).
 
 ## Centralizar no alvo
 `drone.centralizar(alvo, velocidade_max_ms=0.4, ganho=2.0, tolerancia=0.08)`, com a câmera para
@@ -132,7 +110,7 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `ajustes_vigilancia.bateria_s`, `gps_s`, `geofence_s`, `temperatura_s` | quanto a condição precisa durar | 5, 3, 0.5, 10 |
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
-| `camera.fonte` | arquivo, pasta, vídeo, índice USB, `picamera2` ou `nome:argumento` de um plugin (caminho relativo à pasta do perfil) | sem câmera |
+| `camera.fonte` | arquivo, pasta, vídeo, índice USB ou `nome:argumento` de um plugin, como `picamera2` (caminho relativo à pasta do perfil) | sem câmera |
 | `camera.hfov_graus` | campo de visão horizontal (necessário no `levantamento`) | nenhum |
 | `camera.rotacao_graus` | giro da câmera, horário visto de cima; 90 = topo da imagem para a direita do drone (`centralizar`) | 0 |
 | `camera.atraso_s` | atraso da câmera, para georreferenciar | 0 |

@@ -1,7 +1,8 @@
 # Como criar um bloco
 
 Um bloco é uma ação que a rotina chama como `drone.<nome>(...)`. Você cria um arquivo `.py` numa
-pasta de plugins; o núcleo do VillaNav não muda.
+pasta de plugins; o núcleo do VillaNav não muda. Visão geral de todos os tipos de plugin:
+`plugins.md`.
 
 **Atenção:** plugin é código Python com acesso total ao computador. Só use o que você confia.
 
@@ -65,8 +66,8 @@ Não há acesso a armar, desarmar, parâmetros nem à conexão MAVLink.
 Depois, no SITL. Nunca teste um bloco novo direto no veículo.
 
 ## A sua câmera
-Se a câmera não é um arquivo, USB (`fonte: 0`) nem `picamera2`, registre a sua, sem alterar o
-núcleo:
+O núcleo abre arquivos e câmeras USB (`fonte: 0`). Qualquer outra entra por registro, sem
+alterar o núcleo:
 ```python
 from villanav.camera.sources import register_camera
 
@@ -83,7 +84,8 @@ O VillaNav lê numa thread própria, entrega sempre o quadro mais recente, trata
 2 s como falha e não deixa dois modos usarem a mesma fonte. Se `read()` travar para sempre, a
 falha é detectada, mas a thread só termina com o processo.
 
-Exemplo completo: `plugins/exemplos/camera_de_teste.py` (gera imagens, sem hardware). Vale em
+Exemplos: `plugins/exemplos/camera_de_teste.py` (gera imagens, sem hardware) e
+`camera_picamera2.py` (CSI do Raspberry Pi). Vale em
 `run`, `captura` e `bench` (`--camera minha:argumento`), com `--plugins PASTA`.
 
 ## Sensores no computador de bordo

@@ -13,7 +13,8 @@ python3 -m venv .venv                       # Python 3.10 ou mais novo
 .venv/bin/pip install -e '.[visao]'         # cameras, ArUco, cor
 .venv/bin/pip install -e '.[onnx]'          # modelos ONNX
 .venv/bin/pip install -e '.[yolo]'          # Ultralytics (grande)
-.venv/bin/pip install -e '.[gpio]'          # rele nos pinos da placa
+.venv/bin/pip install -e '.[gpiozero]'      # driver de exemplo para Raspberry Pi
+.venv/bin/pip install -e '.[gpiod]'         # driver de exemplo com libgpiod
 .venv/bin/villanav check --perfil profiles/vehicles/exemplo.yaml
 ```
 Instalar exige internet: faça antes de ir ao campo. Atualize só manualmente, nunca armado.

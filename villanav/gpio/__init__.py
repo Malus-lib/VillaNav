@@ -1,88 +1,92 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Rele e servo ligados aos pinos do computador de bordo (capacidade 'gpio').
+"""Rele e servo ligados ao computador de bordo (capacidade 'gpio'): so a interface.
 
-Rele: libgpiod (pacote 'gpiod'), em qualquer Linux com /dev/gpiochipN.
-Servo: PWM de hardware do kernel, em /sys/class/pwm. Habilitar o PWM na placa e dar
-permissao sao ajustes do sistema, feitos por voce.
+O VillaNav nao traz biblioteca de GPIO. Cada placa tem a sua: um plugin registra um driver com
+register_relay() ou register_servo(), e cada saida do perfil diz qual usar. Sugestoes em
+plugins/exemplos/saida_gpiozero.py e saida_kernel.py. Ver docs/plugins.md.
 
-A checagem so le: nada e acionado antes de a rotina mandar. Se o perfil declarar um estado
-final ('ao_terminar'), ele e aplicado quando a rotina CONCLUI; ao abortar, falhar ou o piloto
-assumir, o VillaNav nao aciona nada. NAO TESTADO em hardware: nenhum sinal eletrico foi
-medido; o estado dos pinos depois que o programa encerra depende da placa (VERIFICAR).
-A alimentacao de reles e servos e responsabilidade de quem monta.
+Contrato de um driver:
+    __init__(opcoes)  so confere as opcoes do perfil (ValueError); NAO toca no hardware
+    check()           NAO aciona nada; levanta se nao der para usar; devolve um aviso ou None
+    set(valor)        rele: True/False; servo: angulo em graus
+    close()           libera o que abriu
+O servo recebe tambem opcoes["angulo_max_graus"].
+
+Nada e acionado antes de a rotina mandar. Se o perfil declarar um estado final
+('ao_terminar'), ele e aplicado quando a rotina CONCLUI; ao abortar, falhar ou o piloto
+assumir, o VillaNav nao aciona nada. A alimentacao de reles e servos e de quem monta.
 """
-
-import os
-import time
 
 from villanav.core.capabilities import capability
 
-PWM_ROOT = "/sys/class/pwm"
-PERIOD_NS = 20_000_000           # 50 Hz, o usual em servos
 WARNING = "saida do computador de bordo: NAO e critica para o voo"
-
-RELAY_KEYS = {"chip", "linha", "ativo_baixo", "ao_terminar"}
-SERVO_KEYS = {"pwmchip", "canal", "pulso_min_us", "pulso_max_us", "angulo_max_graus",
-              "ao_terminar_graus"}
+RELAY, SERVO = "reles", "servos"
+DRIVERS = {RELAY: {}, SERVO: {}}       # tipo -> nome -> classe registrada por um plugin
+CORE_KEYS = {"driver", "ao_terminar", "ao_terminar_graus"}
 
 
 class GpioError(RuntimeError):
     pass
 
 
-def _whole(value):
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+def _register(kind, name):
+    def decorator(cls):
+        current = DRIVERS[kind].get(name)
+        if current is not None and current.__qualname__ != cls.__qualname__:
+            raise ValueError(f"ja existe um driver de {kind} chamado '{name}'")
+        DRIVERS[kind][name] = cls
+        return cls
+    return decorator
+
+
+def register_relay(name):
+    return _register(RELAY, name)
+
+
+def register_servo(name):
+    return _register(SERVO, name)
+
+
+def reject_unknown(options, allowed):
+    """Para os drivers: uma opcao escrita errado nunca pode virar o padrao em silencio."""
+    unknown = set(options) - set(allowed)
+    if unknown:
+        raise ValueError(f"opcoes desconhecidas: {', '.join(sorted(map(str, unknown)))}")
+
+
+def _is_number(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float))
 
 
 def validate_config(section):
-    """Confere a secao 'gpio' do perfil e preenche os padroes."""
-    if not isinstance(section, dict) or set(section) - {"reles", "servos"}:
+    """Confere o que e do VillaNav na secao 'gpio'; o resto e conferido pelo driver."""
+    if not isinstance(section, dict) or set(section) - {RELAY, SERVO}:
         raise ValueError("'gpio' aceita apenas 'reles' e 'servos'")
-    result = {"reles": {}, "servos": {}}
-    for kind, allowed in (("reles", RELAY_KEYS), ("servos", SERVO_KEYS)):
+    result = {RELAY: {}, SERVO: {}}
+    for kind in (RELAY, SERVO):
         outputs = section.get(kind) or {}
         if not isinstance(outputs, dict):
             raise ValueError(f"'gpio.{kind}' deve ser um grupo de nomes")
         for name, item in outputs.items():
             where = f"gpio.{kind}.{name}"
-            if not isinstance(item, dict) or set(item) - allowed:
-                raise ValueError(f"'{where}' aceita apenas: {', '.join(sorted(allowed))}")
+            if not isinstance(item, dict) or not isinstance(item.get("driver"), str):
+                raise ValueError(f"'{where}' precisa dizer o 'driver'")
             result[kind][str(name)] = dict(item)
-    for name, item in result["reles"].items():
-        item.setdefault("chip", "/dev/gpiochip0")
-        item.setdefault("ativo_baixo", False)
-        if not _whole(item.get("linha")) or not isinstance(item["chip"], str) \
-                or not isinstance(item["ativo_baixo"], bool):
-            raise ValueError(f"'gpio.reles.{name}' precisa de 'linha' (inteiro); 'ativo_baixo' "
-                             "e true ou false")
-        if item.get("ao_terminar") not in (None, "ligado", "desligado"):
+    for name, item in result[RELAY].items():
+        if item.get("ao_terminar") not in (None, "ligado", "desligado") \
+                or "ao_terminar_graus" in item:
             raise ValueError(f"'gpio.reles.{name}.ao_terminar' e 'ligado' ou 'desligado'")
-    for name, item in result["servos"].items():
-        item.setdefault("pwmchip", 0)
-        item.setdefault("pulso_min_us", 1000)
-        item.setdefault("pulso_max_us", 2000)
-        item.setdefault("angulo_max_graus", 180)
-        numbers = [item["pulso_min_us"], item["pulso_max_us"], item["angulo_max_graus"]]
-        if not _whole(item.get("canal")) or not _whole(item["pwmchip"]) \
-                or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in numbers) \
-                or not 0 < item["pulso_min_us"] < item["pulso_max_us"] < PERIOD_NS / 1000 \
-                or not item["angulo_max_graus"] > 0:
-            raise ValueError(f"'gpio.servos.{name}' precisa de 'canal' (inteiro) e de "
-                             "0 < pulso_min_us < pulso_max_us < 20000")
+    for name, item in result[SERVO].items():
+        maximum = item.setdefault("angulo_max_graus", 180)
+        if not _is_number(maximum) or not maximum > 0 or "ao_terminar" in item:
+            raise ValueError(f"'gpio.servos.{name}': 'angulo_max_graus' positivo; o estado "
+                             "final de servo e 'ao_terminar_graus'")
         final = item.get("ao_terminar_graus")
-        if final is not None and (isinstance(final, bool) or not isinstance(final, (int, float))
-                                  or not 0 <= final <= item["angulo_max_graus"]):
+        if final is not None and (not _is_number(final) or not 0 <= final <= maximum):
             raise ValueError(f"'gpio.servos.{name}.ao_terminar_graus' fora de 0 a "
                              "angulo_max_graus")
     return result
-
-
-def pulse_ns(item, angle):
-    if not 0 <= angle <= item["angulo_max_graus"]:
-        raise GpioError(f"angulo {angle:g} fora de 0 a {item['angulo_max_graus']:g} graus")
-    span = item["pulso_max_us"] - item["pulso_min_us"]
-    return int(round((item["pulso_min_us"] + span * angle / item["angulo_max_graus"]) * 1000))
 
 
 def find(config, kind, name):
@@ -94,107 +98,62 @@ def find(config, kind, name):
     return outputs[name]
 
 
-def _gpiod():
+def check_angle(item, angle):
+    if not 0 <= angle <= item["angulo_max_graus"]:
+        raise GpioError(f"angulo {angle:g} fora de 0 a {item['angulo_max_graus']:g} graus")
+
+
+def create_driver(kind, name, item):
+    """Monta o driver da saida (sem tocar no hardware)."""
+    cls = DRIVERS[kind].get(item["driver"])
+    if cls is None:
+        known = ", ".join(sorted(DRIVERS[kind])) or "nenhum"
+        raise GpioError(f"driver '{item['driver']}' nao registrado (ha: {known}). Falta "
+                        "--plugins? Ver docs/plugins.md")
+    options = {k: v for k, v in item.items() if k not in CORE_KEYS}
     try:
-        import gpiod
-        import gpiod.line
-    except ImportError as exc:
-        raise GpioError("biblioteca gpiod ausente: pip install villanav[gpio]") from exc
-    return gpiod
-
-
-def _read(path):
-    with open(path) as fh:
-        return fh.read().strip()
-
-
-def _write(path, value):
-    with open(path, "w") as fh:
-        fh.write(str(value))
+        return cls(options)
+    except Exception as exc:
+        raise GpioError(f"'{name}' ({item['driver']}): {exc}") from exc
 
 
 class Outputs:
     def __init__(self, config):
         self.config = config
-        self._relays = {}                # nome -> (pedido ao gpiod, linha)
+        self._devices = {}               # (tipo, nome) -> driver
 
-    # -- checagem: so leitura ------------------------------------------------------
+    def _device(self, kind, name):
+        key = (kind, name)
+        if key not in self._devices:
+            self._devices[key] = create_driver(kind, name, find(self.config, kind, name))
+        return self._devices[key]
 
-    def check_relay(self, name):
-        item = find(self.config, "reles", name)
-        gpiod = _gpiod()
-        if not os.access(item["chip"], os.R_OK | os.W_OK):
-            raise GpioError(f"{item['chip']} nao existe ou sem permissao")
-        with gpiod.Chip(item["chip"]) as chip:
-            if item["linha"] >= chip.get_info().num_lines:
-                raise GpioError(f"linha {item['linha']} nao existe em {item['chip']}")
-            info = chip.get_line_info(item["linha"])
-            if info.used:
-                raise GpioError(f"linha {item['linha']} em uso por '{info.consumer}'")
+    def _call(self, kind, name, method, *args):
+        device = self._device(kind, name)
+        try:
+            return getattr(device, method)(*args)
+        except Exception as exc:         # codigo de plugin: qualquer erro vira o nosso
+            raise GpioError(f"'{name}': {type(exc).__name__}: {exc}") from exc
 
-    def check_servo(self, name):
-        """Devolve um aviso (texto) se o canal ja estiver exportado, senao None."""
-        item = find(self.config, "servos", name)
-        base = os.path.join(PWM_ROOT, f"pwmchip{item['pwmchip']}")
-        if not os.path.isdir(base):
-            raise GpioError(f"{base} nao existe: PWM nao habilitado nesta placa")
-        if item["canal"] >= int(_read(os.path.join(base, "npwm"))):
-            raise GpioError(f"canal {item['canal']} nao existe em {base}")
-        channel = os.path.join(base, f"pwm{item['canal']}")
-        needed = os.path.join(channel, "duty_cycle") if os.path.isdir(channel) \
-            else os.path.join(base, "export")
-        if not os.access(needed, os.W_OK):
-            raise GpioError(f"sem permissao de escrita em {needed}")
-        if os.path.isdir(channel):
-            return ("canal ja em uso: outro programa ou sobra de uma missao anterior; "
-                    "sera sobrescrito")
-        return None
-
-    # -- acionamento ---------------------------------------------------------------
+    def check(self, kind, name):
+        """So leitura. Devolve o aviso do driver, ou None."""
+        return self._call(kind, name, "check")
 
     def set_relay(self, name, on):
-        item = find(self.config, "reles", name)
-        gpiod = _gpiod()
-        value = gpiod.line.Value.ACTIVE if on else gpiod.line.Value.INACTIVE
-        try:
-            if name in self._relays:
-                self._relays[name].set_value(item["linha"], value)
-                return
-            settings = gpiod.LineSettings(direction=gpiod.line.Direction.OUTPUT,
-                                          active_low=item["ativo_baixo"], output_value=value)
-            self._relays[name] = gpiod.request_lines(
-                item["chip"], consumer="villanav", config={item["linha"]: settings})
-        except OSError as exc:
-            raise GpioError(f"rele '{name}': {exc}") from exc
+        self._call(RELAY, name, "set", bool(on))
 
     def set_servo(self, name, angle):
-        item = find(self.config, "servos", name)
-        duty = pulse_ns(item, angle)
-        base = os.path.join(PWM_ROOT, f"pwmchip{item['pwmchip']}")
-        channel = os.path.join(base, f"pwm{item['canal']}")
-        try:
-            if not os.path.isdir(channel):
-                _write(os.path.join(base, "export"), item["canal"])
-            # as permissoes do canal recem-criado podem demorar a aparecer
-            end = time.monotonic() + 1.0
-            while not os.access(os.path.join(channel, "duty_cycle"), os.W_OK) \
-                    and time.monotonic() < end:
-                time.sleep(0.02)
-            if _read(os.path.join(channel, "period")) != str(PERIOD_NS):
-                _write(os.path.join(channel, "period"), PERIOD_NS)
-            _write(os.path.join(channel, "duty_cycle"), duty)
-            _write(os.path.join(channel, "enable"), 1)
-        except OSError as exc:
-            raise GpioError(f"servo '{name}': {exc}") from exc
+        check_angle(find(self.config, SERVO, name), angle)
+        self._call(SERVO, name, "set", angle)
 
     def finish(self, log):
         """Estados finais do perfil. So para rotina concluida; uma falha vira aviso no log."""
         actions = [(f"rele '{n}' {i['ao_terminar']}", self.set_relay, n,
                     i["ao_terminar"] == "ligado")
-                   for n, i in self.config.get("reles", {}).items() if i.get("ao_terminar")]
+                   for n, i in self.config.get(RELAY, {}).items() if i.get("ao_terminar")]
         actions += [(f"servo '{n}' em {i['ao_terminar_graus']:g} graus", self.set_servo, n,
                      i["ao_terminar_graus"])
-                    for n, i in self.config.get("servos", {}).items()
+                    for n, i in self.config.get(SERVO, {}).items()
                     if i.get("ao_terminar_graus") is not None]
         for text, act, name, value in actions:
             try:
@@ -205,10 +164,12 @@ class Outputs:
                 log.event(f"ao terminar: {text}")
 
     def close(self):
-        """Libera as linhas. O PWM do servo e deixado como esta."""
-        for request in self._relays.values():
-            request.release()
-        self._relays.clear()
+        for device in self._devices.values():
+            try:
+                device.close()
+            except Exception:
+                pass
+        self._devices.clear()
 
 
 @capability("gpio")
@@ -217,19 +178,19 @@ def _factory(profile, header, log, run_dir):
     log.event(f"gpio: {WARNING}")
 
     def check(report):
-        names = [("rele", n, outputs.check_relay) for n in profile.gpio.get("reles", {})] \
-            + [("servo", n, outputs.check_servo) for n in profile.gpio.get("servos", {})]
+        names = [(kind, name) for kind in (RELAY, SERVO) for name in profile.gpio.get(kind, {})]
         if not names:
             report.add("Capacidades", "gpio", False, "o perfil nao declara saidas em 'gpio'")
-        for kind, name, verify in names:
+        for kind, name in names:
+            label = f"{'rele' if kind == RELAY else 'servo'} {name}"
             try:
-                warning = verify(name)
-            except Exception as exc:
-                report.add("Capacidades", f"{kind} {name}", False, str(exc))
+                warning = outputs.check(kind, name)
+            except GpioError as exc:
+                report.add("Capacidades", label, False, str(exc))
                 continue
             if warning:
-                report.add("Capacidades", f"{kind} {name}", False, warning, warn_only=True)
+                report.add("Capacidades", label, False, warning, warn_only=True)
             else:
-                report.add("Capacidades", f"{kind} {name}", True, "disponivel (nao acionado)")
+                report.add("Capacidades", label, True, "disponivel (nao acionado)")
 
     return outputs, check
