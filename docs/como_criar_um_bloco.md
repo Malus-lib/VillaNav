@@ -45,7 +45,7 @@ Exemplo completo e testado: `plugins/exemplos/panorama.py`.
 | `cancel(ctx)` | parar o veículo (opcional) |
 
 ## O que o `ctx` oferece
-- `ctx.vehicle`: `telemetry()`, `goto(lat, lon, alt)`, `velocity(frente, direita, baixo,
+- `ctx.vehicle` (o `goto` mantém o nariz onde está; só `set_yaw` o muda): `telemetry()`, `goto(lat, lon, alt)`, `velocity(frente, direita, baixo,
   yaw_rate_deg)`, `set_yaw(...)`, `set_speed(ms)`, `hold()`, `land()`, `rtl()`, `takeoff(alt)`;
 - `ctx.sleep(s)` e `ctx.wait_for(condicao, tempo_limite_s, descricao)`;
 - `ctx.log.event("mensagem")`: aparece no acompanhamento;

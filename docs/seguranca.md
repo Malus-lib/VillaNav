@@ -28,6 +28,7 @@ nenhum comando. Um desarme não pedido encerra a execução, sem rearmar.
 - A geofence de software tem folga (1,5 m em altura, 3 m em distância) e depende da posição
   estimada. Configure a geofence do ArduPilot.
 - Com `em_falha="pairar"`, o drone fica parado no ar até o piloto agir ou um Ctrl+C.
+- Relés e servos (`gpio`) não são acionados nem desfeitos ao abortar.
 - RTL sobe até `RTL_ALT`, que pode ser maior que a altura máxima da rotina.
 
 ## Vigilância em voo
