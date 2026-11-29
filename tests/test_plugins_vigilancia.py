@@ -123,3 +123,41 @@ def test_sensor_externo_avisa_que_nao_e_critico(tmp_path):
     assert "NAO e critico" in (tmp_path / "e.jsonl").read_text()
     assert report.items[0].status in ("AVISO", "FALHA") and "temperatura_placa" in \
         report.items[0].name
+
+
+def test_ler_temperatura_executa(tmp_path):
+    from villanav.sensors import Sensor
+
+    class Falso(Sensor):
+        def measure(self):
+            return 42.0
+
+    load_plugins("plugins/exemplos")
+    path = tmp_path / "r.py"
+    path.write_text("from villanav.core.routine import Limites, Rotina\n"
+                    "ROTINA = Rotina('s', Limites(8, 10, 1, 60), exige={'temperatura_placa'})\n"
+                    "def executar(drone):\n"
+                    "    drone.registrar(f'li {drone.ler_temperatura():.0f}')\n")
+    trace = simulate(load_routine(str(path)), EventLog(), {"temperatura_placa": Falso()})
+    assert trace == ["msg: temperatura da placa: 42 C", "msg: li 42"]
+
+
+def test_plugin_instalado_como_pacote(tmp_path, monkeypatch):
+    """Entry point 'villanav.blocks', como o pip deixa um pacote instalado."""
+    (tmp_path / "meu_pacote.py").write_text(
+        "from villanav.blocks.base import Block, register\n"
+        "@register\n"
+        "class DoPacote(Block):\n"
+        "    name = 'do_pacote'\n"
+        "    def run(self, p, ctx):\n"
+        "        return 1\n")
+    info = tmp_path / "meu_pacote-1.0.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: meu-pacote\nVersion: 1.0\n")
+    (info / "entry_points.txt").write_text("[villanav.blocks]\nmeu = meu_pacote\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    try:
+        assert "meu" in load_plugins(str(tmp_path / "sem_pasta"))
+        assert "do_pacote" in REGISTRY
+    finally:
+        REGISTRY.pop("do_pacote", None)
