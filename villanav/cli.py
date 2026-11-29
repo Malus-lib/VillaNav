@@ -188,7 +188,9 @@ def cmd_list(args):
 
 def cmd_bench(args):
     from villanav.bench import report
+    from villanav.core.plugins import load_plugins
 
+    load_plugins(args.plugins)
     try:
         result = report.run_bench(args.modelo, args.camera, args.carga, args.segundos)
     except Exception as exc:
@@ -205,10 +207,12 @@ def cmd_capture(args):
     from villanav.capture.mode import CAMERA_COMPID, CaptureMode
     from villanav.core import session
     from villanav.core.log import EventLog
+    from villanav.core.plugins import load_plugins
     from villanav.flight.pymavlink_adapter import PymavlinkAdapter
     from villanav.safety.diagnose import serial_problem
     from villanav.vision.services import camera_source
 
+    load_plugins(args.plugins)               # antes: a camera pode vir de um plugin
     profile = load_profile(args.perfil)
     problem = serial_problem(profile.device)
     if problem:
@@ -272,10 +276,12 @@ def build_parser():
                        help="segundos de carga em todos os nucleos (0 = pular)")
     bench.add_argument("--segundos", type=float, default=2.0, help="duracao de cada medida")
     bench.add_argument("--saida", default="profiles/boards")
+    bench.add_argument("--plugins", help="pasta de plugins (padrao: ./plugins)")
     bench.set_defaults(func=cmd_bench)
     capture = sub.add_parser("captura", help="fotografa durante uma missao AUTO, sem comandar")
     capture.add_argument("--perfil", required=True)
     capture.add_argument("--saida", help="pasta das fotos (padrao: runs/<data>_captura)")
+    capture.add_argument("--plugins", help="pasta de plugins (padrao: ./plugins)")
     capture.set_defaults(func=cmd_capture)
     listing = sub.add_parser("list", help="lista os blocos disponiveis")
     listing.add_argument("--plugins")

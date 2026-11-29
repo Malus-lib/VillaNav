@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Mateus Correia
 """Camada unica de camera. So este modulo abre dispositivos (RF23, RF25).
 
-Fontes: arquivo de imagem, pasta de imagens, arquivo de video, camera USB (V4L2) e
-picamera2. SOMENTE as fontes de arquivo foram testadas; USB e CSI estao NAO TESTADAS.
+Fontes: arquivo de imagem, pasta de imagens, arquivo de video, camera USB (V4L2),
+picamera2 e as registradas por plugins (register_camera). USB e CSI estao NAO TESTADAS.
 """
 
 import glob
@@ -37,6 +37,30 @@ def _cv2():
     except ImportError as exc:
         raise CameraError("OpenCV nao instalado: pip install villanav[visao]") from exc
     return cv2
+
+
+CAMERAS = {}                 # nome -> classe registrada por um plugin
+MIN_PERIOD_S = 1.0 / 60      # um read() que nao bloqueia nao pode ocupar um nucleo
+
+
+def register_camera(name):
+    """Registra uma camera de fora do nucleo. No perfil: fonte: "nome" ou "nome:argumento".
+
+    A classe recebe o argumento (texto ou None) e oferece read(), que devolve a imagem BGR
+    mais nova (ou None se a camera falhou), e close().
+    """
+    def decorator(cls):
+        if not name or ":" in name or name.isdigit() or name == "picamera2":
+            raise ValueError(f"nome de camera invalido: {name!r}")
+        if name in CAMERAS and CAMERAS[name].__qualname__ != cls.__qualname__:
+            raise ValueError(f"camera '{name}' ja registrada")
+        CAMERAS[name] = cls
+        return cls
+    return decorator
+
+
+def is_registered(spec):
+    return str(spec).partition(":")[0] in CAMERAS
 
 
 class ImagesSource:
@@ -156,14 +180,38 @@ def _picamera():
     return LiveSource(camera.capture_array, camera.stop)
 
 
+def _plugin(text):
+    name, _, argument = text.partition(":")
+    try:
+        device = CAMERAS[name](argument or None)
+    except CameraError:
+        raise
+    except Exception as exc:
+        raise CameraError(f"camera '{name}': {type(exc).__name__}: {exc}") from exc
+    last = [0.0]
+
+    def read():
+        time.sleep(max(0.0, last[0] + MIN_PERIOD_S - time.monotonic()))
+        last[0] = time.monotonic()
+        try:
+            return device.read()
+        except Exception:        # vira "camera sem imagem"; a thread continua
+            return None
+
+    return LiveSource(read, device.close)
+
+
 def _make(spec, fps):
     text = str(spec)
+    if is_registered(text):
+        return _plugin(text)
     if text == "picamera2":
         return _picamera()
     if text.isdigit() or text.startswith("/dev/video"):
         return _usb(int(text.replace("/dev/video", "")))
     if not os.path.exists(text):
-        raise CameraError(f"fonte de camera nao encontrada: {text}")
+        raise CameraError(f"fonte de camera nao encontrada: {text} (camera de plugin? use "
+                          "--plugins)")
     if os.path.isdir(text) or text.lower().endswith(IMAGE_EXTENSIONS):
         return ImagesSource(text, fps)
     return VideoSource(text)

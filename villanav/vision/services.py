@@ -4,7 +4,7 @@
 
 import os
 
-from villanav.camera.sources import Camera
+from villanav.camera.sources import Camera, is_registered
 from villanav.capture.recorder import PhotoRecorder, PoseTracker
 from villanav.core.capabilities import capability
 
@@ -38,7 +38,7 @@ def camera_source(profile):
     if source is None:
         raise ValueError("o perfil nao tem 'camera.fonte'")
     text = str(source)
-    if text == "picamera2" or text.isdigit() or text.startswith("/dev/"):
+    if text == "picamera2" or text.isdigit() or text.startswith("/dev/") or is_registered(text):
         return text
     return os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(profile.path)), text))
 
