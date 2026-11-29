@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# RASCUNHO, NUNCA EXECUTADO (o repositorio nao esta no GitHub).
+# Testes sem voo e com voo no SITL, nas versoes de Python com suporte oficial.
+name: testes
+
+on: [push, pull_request]
+
+env:
+  # o mesmo commit do ArduPilot usado no desenvolvimento
+  ARDUPILOT_REF: ec07fdceb9535b4844d156bc5bcfe3ecc3d4f073
+
+jobs:
+  sitl:
+    runs-on: ubuntu-22.04
+    outputs:
+      cache-key: ${{ steps.key.outputs.value }}
+    steps:
+      - id: key
+        run: echo "value=sitl-${ARDUPILOT_REF}-ubuntu-22.04" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ardupilot
+          key: ${{ steps.key.outputs.value }}
+      - uses: actions/setup-python@v5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.10"
+      - name: compilar o ArduCopter SITL
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/ArduPilot/ardupilot.git
+          cd ardupilot
+          git checkout "$ARDUPILOT_REF"
+          git submodule update --init --recursive
+          pip install empy==3.3.4 pexpect future
+          ./waf configure --board sitl
+          ./waf copter
+
+  testes:
+    needs: sitl
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: ardupilot
+          key: ${{ needs.sitl.outputs.cache-key }}
+          fail-on-cache-miss: true
+      - name: instalar
+        run: |
+          pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -e '.[visao,onnx,yolo,gpiod,dev]' gpiozero==2.0.1.post3
+          # a Ultralytics puxa o opencv-python, que conflita com o contrib headless
+          pip uninstall -y opencv-python
+          pip install --force-reinstall --no-deps opencv-contrib-python-headless==5.1.0.95
+      - name: preparar imagens e modelos
+        run: |
+          python tools/gerar_imagens.py
+          python tools/baixar_modelos.py
+      - name: testes
+        env:
+          ARDUPILOT: ${{ github.workspace }}/ardupilot
+        run: python -m pytest -q --timeout=300

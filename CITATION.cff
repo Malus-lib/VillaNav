@@ -1,0 +1,16 @@
+# RASCUNHO. Na publicacao: acrescentar repository-code e date-released, e trocar a versao.
+cff-version: 1.2.0
+message: "Se este software ajudar o seu trabalho, cite-o."
+title: "VillaNav"
+abstract: "Caixa de ferramentas de missoes no terminal para multirrotores ArduPilot."
+type: software
+authors:
+  - given-names: Mateus
+    family-names: Correia
+license: AGPL-3.0-or-later
+version: 0.1.0.dev0
+keywords:
+  - ArduPilot
+  - drone
+  - MAVLink
+  - companion computer
