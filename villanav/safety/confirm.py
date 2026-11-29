@@ -16,6 +16,14 @@ CONFIRM_GROUPS = ("GPS", "Bateria", "Failsafes", "Radio", "Rotina")
 VALID_S = 60.0
 
 
+def required_groups(report):
+    """Grupos que o operador precisa confirmar, na ordem. Comum a todas as telas."""
+    groups = tuple(g for g in CONFIRM_GROUPS if any(i.group == g for i in report.items))
+    if any(i.name == ARMING_CHECKS_ITEM and i.status != OK for i in report.items):
+        groups = ("Veiculo",) + groups      # voar sem as checagens exige confirmar a parte
+    return groups
+
+
 def _ask(prompt):
     try:
         termios.tcflush(sys.stdin, termios.TCIFLUSH)
@@ -32,13 +40,8 @@ def confirm(report, routine_name, read_at):
     if not sys.stdin.isatty():
         print("A confirmacao exige um terminal interativo. Nada foi armado.")
         return False
-    groups = CONFIRM_GROUPS
-    if any(i.name == ARMING_CHECKS_ITEM and i.status != OK for i in report.items):
-        groups = ("Veiculo",) + groups      # voar sem as checagens exige confirmar a parte
-    for group in groups:
+    for group in required_groups(report):
         items = [i for i in report.items if i.group == group]
-        if not items:
-            continue
         print(f"\n--- {group} ---")
         for item in items:
             limit = f"   (limite: {item.limit})" if item.limit else ""

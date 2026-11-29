@@ -93,93 +93,51 @@ def _dry_run(args, profile, loaded):
 
 
 def cmd_run(args):
-    import os
-    import subprocess
-    import time
-
-    from villanav.core import session
-    from villanav.core.capabilities import build_services
-    from villanav.core.log import EventLog
-    from villanav.core.monitor import Monitor
-    from villanav.core.routine import file_digest
-    from villanav.safety.confirm import confirm
-    from villanav.safety.diagnose import serial_problem
-    from villanav.safety.preflight import offline_report, run_preflight
+    from villanav.core import launch
+    from villanav.safety.confirm import CONFIRM_GROUPS, confirm
 
     profile, loaded = _load(args)
     if args.dry_run or args.simular:
         return _dry_run(args, profile, loaded)
-    report = offline_report(profile, loaded.header)
-    if not report.ok:
-        print(report.render())
-        print("\nA rotina passa dos limites do perfil. Nada foi conectado.")
-        return 1
-    problem = serial_problem(profile.device)
-    if problem:
-        print(problem)
-        return 1
-    if loaded.header.ao_perder_ssh:
-        print("AVISO: 'ao_perder_ssh' ainda NAO tem efeito (deteccao de presenca pendente).")
-    lock = session.Lock(os.path.join(session.runs_root(), "mission.lock"), "run")
-    if not lock.acquire():
-        print(f"Ja ha uma missao em andamento: {lock.holder}. Use 'villanav acompanhar'.")
-        return 1
-    lock.release()
-
-    from villanav.flight.pymavlink_adapter import PymavlinkAdapter
-    services = build_services(profile, loaded.header, EventLog(), None)
-    vehicle = PymavlinkAdapter(profile.device, profile.baud)
     try:
-        vehicle.connect()
-        report = run_preflight(vehicle, profile, loaded.header, services.checks)
-        read_at = time.monotonic()
-    finally:
-        vehicle.close()
-        services.close()
-    if not report.ok:
-        print(report.render())
-        print(f"\nPreflight reprovado ({len(report.failures())}). Nada foi armado.")
-        return 1
-    for item in report.items:
-        if item.group not in ("GPS", "Bateria", "Failsafes", "Radio", "Rotina"):
-            print(f"  [{item.status:^5}] {item.group}: {item.name}: {item.value}")
-    try:
-        if not confirm(report, loaded.header.nome, read_at):
+        launch.precheck(profile, loaded.header)
+        if loaded.header.ao_perder_ssh:
+            print("AVISO: 'ao_perder_ssh' ainda NAO tem efeito (deteccao de presenca pendente).")
+        launch.ensure_no_mission()
+        report, read_at = launch.preflight(profile, loaded.header)
+        if not report.ok:
+            print(report.render())
+            print(f"\nPreflight reprovado ({len(report.failures())}). Nada foi armado.")
             return 1
-    except KeyboardInterrupt:
-        print("\nCancelado. Nada foi armado.")
+        for item in report.items:
+            if item.group not in CONFIRM_GROUPS:
+                print(f"  [{item.status:^5}] {item.group}: {item.name}: {item.value}")
+        try:
+            if not confirm(report, loaded.header.nome, read_at):
+                return 1
+        except KeyboardInterrupt:
+            print("\nCancelado. Nada foi armado.")
+            return 1
+        monitor = launch.start(loaded, args.perfil, args.plugins, report, read_at)
+    except launch.Refused as refused:
+        if refused.report is not None:
+            print(refused.report.render())
+        print(refused)
         return 1
-
-    run_dir = session.new_run_dir(loaded.header.nome)
-    session.write_json(os.path.join(run_dir, "job.json"), {
-        "routine": loaded.path, "routine_digest": loaded.digest,
-        "profile": os.path.abspath(args.perfil), "profile_digest": file_digest(args.perfil),
-        "plugins": os.path.abspath(args.plugins) if args.plugins else None,
-        "confirmed_at": time.time()})
-    monitor = Monitor(run_dir)
-    monitor.capture_ctrl_c()
-    with open(os.path.join(run_dir, "mission.log"), "w") as output:
-        monitor.process = subprocess.Popen(
-            [sys.executable, "-m", "villanav.core.mission", run_dir],
-            stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
-            start_new_session=True)
-    session.set_latest(run_dir)
-    print(f"\nmissao iniciada (log: {run_dir}). Ctrl+C comanda LAND.")
+    print(f"\nmissao iniciada (log: {monitor.run_dir}). Ctrl+C comanda LAND.")
     return monitor.follow()
 
 
 def cmd_follow(args):
-    from villanav.core import session
-    from villanav.core.monitor import Monitor, pid_alive
+    from villanav.core import launch
 
-    run_dir = args.pasta or session.latest()
-    if not run_dir:
+    monitor, running = launch.attach(args.pasta)
+    if monitor is None:
         print("Nenhuma missao registrada.")
         return 1
-    state = session.read_json(f"{run_dir}/state.json")
-    if state and not state.get("final") and pid_alive(state.get("pid")):
+    if running:
         print("Reconectado a missao em andamento. Ctrl+C comanda LAND.")
-    return Monitor(run_dir).follow()
+    return monitor.follow()
 
 
 def cmd_list(args):
