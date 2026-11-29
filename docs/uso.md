@@ -127,7 +127,7 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `failsafes.<bateria\|radio\|gcs\|geofence>` | `false` transforma bloqueio em aviso | `true` |
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
-| `camera.fonte` | arquivo, pasta, vídeo, índice USB ou `picamera2` (caminho relativo à pasta do perfil) | sem câmera |
+| `camera.fonte` | arquivo, pasta, vídeo, índice USB, `picamera2` ou `nome:argumento` de um plugin (caminho relativo à pasta do perfil) | sem câmera |
 | `camera.hfov_graus` | campo de visão horizontal (necessário no `levantamento`) | nenhum |
 | `camera.rotacao_graus` | giro da câmera, horário visto de cima; 90 = topo da imagem para a direita do drone (`centralizar`) | 0 |
 | `camera.atraso_s` | atraso da câmera, para georreferenciar | 0 |

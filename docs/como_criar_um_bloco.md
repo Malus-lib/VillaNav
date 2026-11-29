@@ -64,6 +64,28 @@ Não há acesso a armar, desarmar, parâmetros nem à conexão MAVLink.
     villanav run minha_rotina.py --perfil perfil.yaml --plugins minha_pasta --simular
 Depois, no SITL. Nunca teste um bloco novo direto no veículo.
 
+## A sua câmera
+Se a câmera não é um arquivo, USB (`fonte: 0`) nem `picamera2`, registre a sua, sem alterar o
+núcleo:
+```python
+from villanav.camera.sources import register_camera
+
+@register_camera("minha")             # no perfil: camera: {fonte: "minha:argumento"}
+class Minha:
+    def __init__(self, argumento):    # texto depois de ":", ou None
+        ...                           # abrir o dispositivo
+    def read(self):                   # imagem BGR (matriz NumPy) mais nova, ou None se falhou
+        ...
+    def close(self):
+        ...
+```
+O VillaNav lê numa thread própria, entrega sempre o quadro mais recente, trata câmera parada há
+2 s como falha e não deixa dois modos usarem a mesma fonte. Se `read()` travar para sempre, a
+falha é detectada, mas a thread só termina com o processo.
+
+Exemplo completo: `plugins/exemplos/camera_de_teste.py` (gera imagens, sem hardware). Vale em
+`run`, `captura` e `bench` (`--camera minha:argumento`), com `--plugins PASTA`.
+
 ## Sensores no computador de bordo
 Herde de `villanav.sensors.Sensor`, implemente `measure()` (e `start`/`stop`) e chame
 `register_sensor("nome", Classe)`. A rotina declara `exige={"nome"}` e o bloco lê com
