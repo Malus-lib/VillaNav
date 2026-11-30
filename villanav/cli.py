@@ -185,7 +185,7 @@ def cmd_capture(args):
     import signal
 
     from villanav.capture.mode import CAMERA_COMPID, CaptureMode
-    from villanav.core import session
+    from villanav.core import launch, session
     from villanav.core.log import EventLog
     from villanav.core.plugins import load_plugins
     from villanav.flight.pymavlink_adapter import PymavlinkAdapter
@@ -202,6 +202,12 @@ def cmd_capture(args):
         source = camera_source(profile)
     except ValueError as exc:
         print(f"captura indisponivel: {exc}")
+        return 1
+    try:
+        # antes de abrir a porta e de criar a pasta: o servico tenta de novo ate o voo acabar
+        launch.ensure_no_mission()
+    except launch.Refused as refused:
+        print(f"captura nao iniciada (a porta e do voo): {refused}")
         return 1
     directory = args.saida or session.new_run_dir("captura")
 

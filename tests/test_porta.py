@@ -59,3 +59,17 @@ def test_servico_ativo_em_outra_pasta_tambem_conta(monkeypatch):
 def test_captura_que_ja_parou_nao_bloqueia(runs, change):
     capture(runs, **change)
     launch.ensure_port_free()
+
+
+def test_a_captura_nao_abre_a_porta_nem_cria_pasta_durante_um_voo(runs, tmp_path_factory, capsys):
+    folder = tmp_path_factory.mktemp("camera")
+    profile = folder / "perfil.yaml"
+    profile.write_text(open(PROFILE).read() + f'camera: {{fonte: "{folder}"}}\n')
+    lock = session.Lock(str(runs / "mission.lock"), "missao")
+    assert lock.acquire()
+    try:
+        assert cli.main(["captura", "--perfil", str(profile)]) == 1
+        assert "captura nao iniciada" in capsys.readouterr().out
+        assert [p.name for p in runs.iterdir()] == ["mission.lock"]
+    finally:
+        lock.release()

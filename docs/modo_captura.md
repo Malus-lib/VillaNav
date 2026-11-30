@@ -35,8 +35,12 @@ precisam usar a mesma pasta de projeto.
 Enquanto a captura roda, `villanav check` e `villanav run` **se recusam** a abrir a porta: dois
 programas na mesma porta serial dividiriam as mensagens. Pare a captura antes (com o serviço:
 `sudo systemctl stop villanav-captura`). Uma captura iniciada à mão só é reconhecida a partir da
-mesma pasta de projeto. O contrário não é conferido: **não inicie a captura durante um voo** do
-VillaNav.
+mesma pasta de projeto.
+
+O contrário também: **durante um voo do VillaNav a captura não inicia** (mensagem no terminal ou no
+registro do serviço; não há aviso na estação de solo, porque para isso seria preciso abrir a porta).
+O serviço de exemplo tenta de novo a cada 5 s e começa quando o voo acaba. O voo só é reconhecido
+na mesma pasta de projeto.
 
 ## Iniciar sozinho no boot (você instala; o VillaNav não mexe no sistema)
 Arquivo de exemplo: `docs/villanav-captura.service`.
