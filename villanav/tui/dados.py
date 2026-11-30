@@ -4,11 +4,9 @@
 
 import json
 import os
-import time
 
-from villanav.core import session
+from villanav.core.port import capture_state  # noqa: F401  (usado pelas telas)
 
-CAPTURE_STALE_S = 20.0           # o modo captura grava a cada segundo; leituras demoram
 
 
 def last_gps(run_dir):
@@ -27,26 +25,6 @@ def last_gps(run_dir):
         except ValueError:
             continue
     return None
-
-
-def capture_state():
-    """O que o modo captura gravou em runs/capture.json, com 'running'; None se nunca rodou."""
-    state = session.read_json(os.path.join(session.runs_root(), "capture.json"))
-    if not state:
-        return None
-    running = state.get("status") not in ("encerrada", "falhou") \
-        and time.time() - state.get("updated", 0) < CAPTURE_STALE_S and _alive(state.get("pid"))
-    return dict(state, running=running)
-
-
-def _alive(pid):
-    try:
-        os.kill(int(pid), 0)
-    except PermissionError:          # o servico pode rodar como outro usuario
-        return True
-    except (OSError, TypeError, ValueError):
-        return False
-    return True
 
 
 def capture_lines(state):

@@ -31,6 +31,13 @@ O andamento também fica em `runs/capture.json` (situação, fotos pedidas e sal
 avisos), que a tela de Mapeamento da TUI lê sem abrir a porta serial. Para isso a TUI e o serviço
 precisam usar a mesma pasta de projeto.
 
+## A porta é da captura
+Enquanto a captura roda, `villanav check` e `villanav run` **se recusam** a abrir a porta: dois
+programas na mesma porta serial dividiriam as mensagens. Pare a captura antes (com o serviço:
+`sudo systemctl stop villanav-captura`). Uma captura iniciada à mão só é reconhecida a partir da
+mesma pasta de projeto. O contrário não é conferido: **não inicie a captura durante um voo** do
+VillaNav.
+
 ## Iniciar sozinho no boot (você instala; o VillaNav não mexe no sistema)
 Arquivo de exemplo: `docs/villanav-captura.service`.
 

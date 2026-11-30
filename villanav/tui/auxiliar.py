@@ -12,7 +12,6 @@ from villanav.core import launch
 from villanav.core.plugins import load_plugins
 from villanav.core.routine import file_digest, load_routine
 from villanav.safety.profile import load_profile
-from villanav.tui import mapa
 
 MARK = "VILLANAV-JSON "
 
@@ -32,10 +31,7 @@ def preflight(profile_path, routine_path, plugins):
         "read_at": None}
     try:
         launch.precheck(profile, header)
-        launch.ensure_no_mission()
-        busy = mapa.capture_holds_port()
-        if busy:
-            raise launch.Refused(busy)
+        launch.ensure_port_free()
         report, result["read_at"] = launch.preflight(profile, header)
     except launch.Refused as refused:
         result["refused"] = str(refused).strip()

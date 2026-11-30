@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Mateus Correia
 """O UNICO caminho para iniciar um voo, comum a linha de comando e as outras telas.
 
-    precheck()  sem conectar: limites, porta serial, outra missao
+    precheck()  sem conectar: limites, porta serial, outra missao ou captura
     preflight() conecta so para ler; nada e armado
     (a tela mostra o relatorio e colhe a confirmacao do operador)
     start()     grava o pedido e inicia a missao em processo separado
@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-from villanav.core import session
+from villanav.core import port, session
 from villanav.core.capabilities import build_services
 from villanav.core.log import EventLog
 from villanav.core.monitor import Monitor, pid_alive
@@ -51,6 +51,14 @@ def ensure_no_mission():
     lock.release()
 
 
+def ensure_port_free():
+    """Recusa abrir a porta da Pixhawk com missao ou captura em andamento (decisao do autor)."""
+    ensure_no_mission()
+    reason = port.capture_holds_port()
+    if reason:
+        raise Refused(reason)
+
+
 def preflight(profile, header):
     """(relatorio, instante da leitura). Conecta, le e fecha."""
     from villanav.flight.pymavlink_adapter import PymavlinkAdapter
@@ -79,6 +87,7 @@ def start(loaded, profile_path, plugins, report, read_at, out=print):
                       report)
     if time.monotonic() - read_at > VALID_S:
         raise Refused(f"Os valores foram lidos ha mais de {VALID_S:.0f} s. Rode de novo.")
+    ensure_port_free()          # a captura pode ter comecado durante a confirmacao
     run_dir = session.new_run_dir(loaded.header.nome)
     session.write_json(os.path.join(run_dir, "job.json"), {
         "routine": loaded.path, "routine_digest": loaded.digest,

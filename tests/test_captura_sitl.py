@@ -151,6 +151,14 @@ def test_captura_avisa_cam1_type_e_continua(tmp_path):
                 env=dict(os.environ, VILLANAV_RUNS=str(tmp_path / "runs"))).stdout
             assert "captura rodando: pronta" in screen, screen        # a porta e dela
             assert "CAM1_TYPE na Pixhawk: 0; precisa ser 5" in screen, screen
+            routine = f.write_routine("drone.decolar(altura_m=4)")
+            for command in (["check"], ["run", str(routine)]):       # a porta e dela
+                result = subprocess.run(
+                    [sys.executable, "-m", "villanav.cli", *command, "--perfil", str(f.profile)],
+                    cwd=ROOT, capture_output=True, text=True, timeout=60,
+                    env=dict(os.environ, VILLANAV_RUNS=str(tmp_path / "runs")))
+                assert result.returncode == 1 and "a captura esta rodando" in result.stdout, \
+                    (command, result.stdout, result.stderr)
             process.send_signal(signal.SIGTERM)
             assert process.wait(20) == 0
         finally:

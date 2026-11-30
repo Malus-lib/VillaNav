@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from villanav.core import launch, session
+from villanav.core import launch, port, session
 from villanav.core.monitor import ALERT, Monitor
 from villanav.core.routine import load_routine
 from villanav.safety.preflight import Report
@@ -21,6 +21,8 @@ ROUTINE = "rotinas/quadrado.py"
 @pytest.fixture
 def runs(tmp_path, monkeypatch):
     monkeypatch.setenv("VILLANAV_RUNS", str(tmp_path))
+    # a consulta ao servico de captura usa o subprocess que estes testes substituem
+    monkeypatch.setattr(port, "service", lambda question: "")
     previous = signal.getsignal(signal.SIGINT)
     yield tmp_path
     signal.signal(signal.SIGINT, previous)

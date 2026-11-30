@@ -7,27 +7,16 @@
 Com o servico de captura rodando, a camera e a porta serial sao dele e nao sao abertas.
 """
 
-import subprocess
 import sys
 
 from villanav.core import launch
-from villanav.tui import dados
+from villanav.core.port import capture_state, service
 
-SERVICE = "villanav-captura"
 CAMERA_MAVLINK = 5
 
 
 def line(ok, text):
     return f"[{' OK  ' if ok else 'FALHA'}] {text}"
-
-
-def service(question):
-    """'is-active' ou 'is-enabled' do servico (so leitura, sem privilegio)."""
-    try:
-        return subprocess.run(["systemctl", question, SERVICE], capture_output=True, text=True,
-                              timeout=10).stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
 
 
 def check_camera(profile):
@@ -60,14 +49,6 @@ def check_trigger(profile):
         return line(True, "CAM1_TYPE na Pixhawk e 5")
     shown = "sem resposta" if value is None else f"{value:g}"
     return line(False, f"CAM1_TYPE na Pixhawk: {shown}; precisa ser 5 (e reiniciar a Pixhawk)")
-
-
-def capture_holds_port():
-    """Motivo, se a captura (comando ou servico) esta com a porta da Pixhawk."""
-    state = dados.capture_state()
-    if (state and state["running"]) or service("is-active") == "active":
-        return "a captura esta rodando e a porta da Pixhawk e dela. Pare a captura antes."
-    return None
 
 
 def mission_running():
@@ -115,7 +96,7 @@ def main(argv):
         load_plugins(argv[1])
         profile = load_profile(argv[0])
         for text in checks(profile, service("is-active") == "active",
-                           service("is-enabled") == "enabled", dados.capture_state()):
+                           service("is-enabled") == "enabled", capture_state()):
             print(text)
     except Exception as exc:
         print(line(False, f"{type(exc).__name__}: {exc}"))

@@ -13,11 +13,12 @@ import tempfile
 import time
 
 from villanav.core import launch, session
+from villanav.core.port import capture_holds_port
 from villanav.core.routine import file_digest
 from villanav.safety.confirm import VALID_S, required_groups
 from villanav.safety.preflight import OK, Report
 from villanav.safety.profile import load_profile
-from villanav.tui import auxiliar, dados, desenho, mapa, projeto
+from villanav.tui import auxiliar, dados, desenho, projeto
 from villanav.tui.tarefa import Job
 
 ARM_DELAY_S = 0.4       # teclas batidas antes de o painel aparecer nao contam
@@ -38,7 +39,7 @@ def _occupied(port=True):
     except launch.Refused as refused:
         return str(refused)
     if port:
-        return mapa.capture_holds_port()
+        return capture_holds_port()
     return None
 
 

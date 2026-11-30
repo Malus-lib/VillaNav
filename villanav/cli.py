@@ -12,6 +12,7 @@ from villanav.safety.profile import ProfileError, load_profile
 
 
 def cmd_check(args):
+    from villanav.core import launch
     from villanav.flight.pymavlink_adapter import PymavlinkAdapter
     from villanav.safety.diagnose import serial_problem
     from villanav.safety.preflight import run_preflight
@@ -20,6 +21,11 @@ def cmd_check(args):
     problem = serial_problem(profile.device)
     if problem:
         print(problem)
+        return 1
+    try:
+        launch.ensure_port_free()
+    except launch.Refused as refused:
+        print(refused)
         return 1
     routine = services = None
     if args.rotina:
@@ -104,7 +110,7 @@ def cmd_run(args):
         launch.precheck(profile, loaded.header)
         if loaded.header.ao_perder_ssh:
             print("AVISO: 'ao_perder_ssh' ainda NAO tem efeito (deteccao de presenca pendente).")
-        launch.ensure_no_mission()
+        launch.ensure_port_free()
         report, read_at = launch.preflight(profile, loaded.header)
         if not report.ok:
             print(report.render())

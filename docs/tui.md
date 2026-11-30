@@ -56,7 +56,7 @@ perfil mudarem depois da leitura, o voo é recusado.
 - Com a captura rodando: não prepara voo nem testa o drone, porque a porta é dela.
 - Com o item aberto do checklist sem caber na tela: não deixa marcar. Aumente o terminal.
 
-Essas recusas são **da TUI**; o `villanav check` na linha de comando não as faz.
+`villanav check` e `villanav run` na linha de comando recusam da mesma forma.
 
 ## Mapeamento
 Só prepara e confere: quem inicia a captura é o serviço, quando a placa liga (ver
