@@ -204,7 +204,10 @@ class Checklist:
         self.cursor = max(0, min(len(self.groups) - 1, self.cursor + step))
 
     def toggle(self):
-        """Marca ou desmarca o grupo ABERTO (o unico que o operador esta vendo)."""
+        """Marca ou desmarca o grupo ABERTO (o unico que o operador esta vendo).
+
+        A selecao NAO desce sozinha (decisao do autor): tecla presa ou acumulada no SSH fica no
+        mesmo item, sem marcar o que ninguem abriu."""
         if not self.report.ok or self.expired():
             return
         group = self.groups[self.cursor]
@@ -213,7 +216,6 @@ class Checklist:
             self.checked_all = False
         else:
             self.marked.add(group)
-            self.move(1)
 
     def complete(self):
         return bool(self.groups) and len(self.marked) == len(self.groups)
@@ -347,7 +349,7 @@ class Prepare(View):
                     "  Aperte  C  para confirmar.   ENTER nao confirma."]
             foot = "[C] Conferi tudo  [CIMA/BAIXO] Item  [S] Desmarcar  [ESC] Voltar"
         else:
-            tail = ["~", "Leia o item aberto e aperte S para marcar. S de novo desmarca.",
+            tail = ["~", "Leia o item aberto, aperte S e va ao proximo com a seta. S desmarca.",
                     f"Faltam {left} itens."]
             foot = "[CIMA/BAIXO] Item  [S] Marcar/desmarcar  [R] Ler de novo  [ESC] Voltar"
         # o grupo aberto tem de caber inteiro; o que ja foi conferido encolhe

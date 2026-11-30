@@ -144,6 +144,24 @@ def prepare(app, monkeypatch, read_at=None, **kwargs):
     return started
 
 
+def mark_all(app):
+    for _ in range(4):
+        app.press("s", "down")
+    app.press("s")
+
+
+def test_s_repetido_nao_passa_do_item_aberto(project, monkeypatch):
+    app = project
+    prepare(app, monkeypatch)
+    app.text()
+    for _ in range(9):                                    # tecla presa ou acumulada no SSH
+        app.press("s")
+        assert app.view.checklist.marked <= {"GPS"} and "> [" in app.text()
+        assert app.view.checklist.cursor == 0
+    app.press("c")
+    assert isinstance(app.view, vistas.Prepare)
+
+
 def test_checklist_so_arma_com_tudo_marcado_conferido_e_v(project, monkeypatch):
     app = project
     started = prepare(app, monkeypatch)
@@ -155,6 +173,8 @@ def test_checklist_so_arma_com_tudo_marcado_conferido_e_v(project, monkeypatch):
     for opened in ("GPS", "Bateria", "Failsafes", "Radio"):
         assert f"> [ ] {opened}" in app.text()
         app.press("s")
+        assert f"> [x] {opened}" in app.text()           # fica no item marcado
+        app.press("down")
     app.press("c")
     assert isinstance(app.view, vistas.Prepare)           # falta um
     assert "> [ ] Rotina" in app.text()
@@ -172,7 +192,8 @@ def test_desmarcar_desfaz_e_outra_tecla_cancela(project, monkeypatch):
     app = project
     started = prepare(app, monkeypatch)
     app.text()
-    app.press("s", "s", "s", "s", "s", "s")               # o sexto desmarca o ultimo
+    mark_all(app)
+    app.press("s")                                        # de novo: desmarca o ultimo
     assert "Faltam 1 itens" in app.text()
     app.press("s", "c")
     for key in ("enter", "s", "escape", "y"):
@@ -216,7 +237,8 @@ def test_arquivo_mudado_depois_da_leitura_nao_arma(project, monkeypatch):
     app = project
     started = prepare(app, monkeypatch)
     app.text()
-    app.press("s", "s", "s", "s", "s", "c")
+    mark_all(app)
+    app.press("c")
     with open(app.stack[-2].profile_path, "a") as fh:
         fh.write("\n# mudou\n")
     app.press("v")
@@ -414,7 +436,8 @@ def test_vencido_depois_de_conferido_nao_volta_a_pergunta(project, monkeypatch):
     app = project
     started = prepare(app, monkeypatch)
     app.text()
-    app.press("s", "s", "s", "s", "s", "c")
+    mark_all(app)
+    app.press("c")
     assert isinstance(app.view, vistas.Confirm)
     app.press("escape")
     app.view.checklist.read_at -= 61

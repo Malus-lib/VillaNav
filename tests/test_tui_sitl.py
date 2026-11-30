@@ -79,9 +79,13 @@ def test_so_o_fluxo_completo_arma(tmp_path, monkeypatch):
                 prepare = app.view
                 await press(pilot, "enter", "enter", "enter", "v", "c")      # nada marcado
                 assert app.view is prepare and not prepare.checklist.marked
-                await press(pilot, "s", "s", "s", "s", "c")                  # falta um
+                await press(pilot, "s", "s", "s", "s", "s")                  # S repetido
+                assert len(prepare.checklist.marked) == 1
+                for _ in range(3):
+                    await press(pilot, "down", "s")
+                await press(pilot, "c")                                      # falta um
                 assert app.view is prepare
-                await press(pilot, "s", "enter", "v", "enter")               # sem o C
+                await press(pilot, "down", "s", "enter", "v", "enter")       # sem o C
                 assert app.view is prepare and prepare.checklist.complete()
                 for other in ("s", "enter", "escape", "y"):                  # outra: cancela
                     await press(pilot, "c")
@@ -123,8 +127,8 @@ def confirm_up_to_v(terminal):
         terminal.pump(0.4)
     terminal.wait(lambda: "CHECKLIST PRE VOO" in terminal.text(), 90, "o preflight")
     terminal.pump(1.0)
-    for _ in range(5):
-        terminal.type(b"s")
+    for key in (b"s", b"\x1b[B") * 5:
+        terminal.type(key)
         terminal.pump(0.4)
     terminal.type(b"c")
     terminal.wait(lambda: "vai ARMAR e VOAR" in terminal.text(), 10, "a pergunta final")
