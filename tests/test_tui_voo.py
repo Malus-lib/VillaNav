@@ -116,6 +116,8 @@ def test_missao_parada_toma_a_tela(mission):
         mission.write(phase="executando", updated=time.time() - 30)
         await settle(pilot)
         assert "VILLANAV PAROU" in app.text and "!! ALERTA !!" in app.text
+        assert "A missao parou de responder." in app.text and "Log: runs/" in app.text
+        assert "Ultimo estado: executando, altura 4.0 m, 5.0 m do ponto de partida." in app.text
         await pilot.press("ctrl+c")
         await settle(pilot)
         assert mission.sent == [signal.SIGINT]          # o Ctrl+C continua valendo no alerta

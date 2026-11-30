@@ -5,6 +5,8 @@
 O Monitor ja chega aqui guardando os Ctrl+C (launch.start ou capture_ctrl_c).
 """
 
+import os
+
 from villanav.core.executor import LAND_OK, MSG_LAND_OK, RTL_OK, WAIT_LAND, WAIT_RTL
 from villanav.core.monitor import ALERT
 from villanav.tui import dados, desenho
@@ -65,10 +67,28 @@ class Flight(View):
         self.finished = step.code
         self.monitor.release()
 
+    def alert_lines(self):
+        state = self.state or {}
+        if self.flying:
+            what = "A missao parou de responder."
+        elif state.get("final"):
+            what = "A missao terminou sem confirmar o desarme."
+        else:
+            what = "O processo da missao terminou sem aviso."
+
+        def metres(key):
+            value = state.get(key)
+            return "?" if value is None else f"{value:.1f}"
+
+        return [what,
+                f"Ultimo estado: {state.get('phase') or '?'}, altura {metres('alt_m')} m, "
+                f"{metres('dist_m')} m do ponto de partida.",
+                f"Log: runs/{os.path.basename(self.monitor.run_dir)}", ""] + self.events[-5:]
+
     def render(self, width, height):
         if self.alert:
             return desenho.alert_screen(
-                ALERT, self.events[-6:], "[CTRL+C] POUSAR" if self.flying else "[Q] Fechar",
+                ALERT, self.alert_lines(), "[CTRL+C] POUSAR" if self.flying else "[Q] Fechar",
                 width, height)
         notice = NOTICES.get(self.state.get("phase"))
         if self.finished is not None:
