@@ -58,7 +58,7 @@ jobs:
       - name: instalar
         run: |
           pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install -e '.[visao,onnx,yolo,gpiod,dev]' gpiozero==2.0.1.post3
+          pip install -e '.[visao,onnx,yolo,gpiod,dev,tui]' gpiozero==2.0.1.post3
           # a Ultralytics puxa o opencv-python, que conflita com o contrib headless
           pip uninstall -y opencv-python
           pip install --force-reinstall --no-deps opencv-contrib-python-headless==5.1.0.95
