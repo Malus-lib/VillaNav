@@ -11,7 +11,7 @@ import pytest
 
 from villanav.core import launch, session
 from villanav.safety.preflight import Report
-from villanav.tui import auxiliar, projeto, vistas
+from villanav.tui import abertura, auxiliar, projeto, vistas
 
 
 class App:
@@ -501,3 +501,18 @@ def test_com_a_captura_rodando_o_teste_do_drone_nao_abre_a_porta(project):
     app.press("t", "h", "k")
     assert app.view.job is None or app.view.running == ""
     assert "captura esta rodando" in app.text()
+
+
+def test_abertura_desenho_e_teclas(project):
+    app = project
+    app.go(abertura.Splash(app))
+    text = app.text()
+    for piece in ("Y888P", "Aperte uma tecla para continuar", "Malus-lib", "[Q] Sair"):
+        assert piece in text, piece
+    pytest.importorskip("rich")
+    assert app.view.colored(text, 80).plain == text      # as cores nao mudam o texto
+    app.press("p")
+    assert isinstance(app.view, vistas.Home)
+    app.go(abertura.Splash(app))
+    app.press("q")
+    assert app.exit == 0

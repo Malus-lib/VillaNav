@@ -17,6 +17,9 @@ nada, e um arquivo alterado vale na próxima ação, sem reabrir a tela.
 Tamanho mínimo: **80 colunas por 24 linhas**. Menor que isso, nada se marca nem se confirma; num
 voo, a tela mostra o essencial e o `Ctrl+C` continua valendo.
 
+Ao abrir aparece a tela com o nome: qualquer tecla continua (ela não vale para a tela seguinte) e
+`Q` sai. **Com um voo em andamento essa tela é pulada** e a TUI vai direto para o voo.
+
 ## Ctrl+C
 **Durante um voo, `Ctrl+C` manda LAND**, em qualquer tela. A TUI não fecha antes de o LAND ser
 confirmado; confirmado, outro `Ctrl+C` fecha. `q`, `Ctrl+Z`, `Ctrl+\` e `Ctrl+Q` não saem nem

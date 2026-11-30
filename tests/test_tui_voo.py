@@ -149,6 +149,7 @@ def test_terminal_pequeno_nao_marca_nem_confirma(tmp_path, monkeypatch):
 
     async def script(app, pilot):
         await settle(pilot)
+        await pilot.press("space")                       # sai da abertura
         app.go(Spy())
         await pilot.press("s")
         assert keys == ["s"]
@@ -168,7 +169,44 @@ def test_sem_missao_abre_o_inicio(tmp_path, monkeypatch):
 
     async def script(app, pilot):
         await settle(pilot)
-        assert "ESCOLHA A ROTINA" in app.text
+        assert "Aperte uma tecla para continuar" in app.text and "Malus-lib" in app.text
+        await pilot.press("h")                          # so fecha a abertura: nao vale adiante
+        await settle(pilot)
+        assert "ESCOLHA A ROTINA" in app.text and "HISTORICO ==+" not in app.text
         await pilot.press("ctrl+c")                     # fora de voo, apenas sai
         await pilot.pause(0.2)
     drive(VillaNavApp(".", *launch.attach()), script)
+
+
+@pytest.mark.parametrize("key", ["q", "ctrl+c"])
+def test_q_e_ctrl_c_fecham_na_abertura(tmp_path, monkeypatch, key):
+    monkeypatch.setenv("VILLANAV_RUNS", str(tmp_path))
+
+    async def script(app, pilot):
+        await settle(pilot)
+        await pilot.press(key)
+        await pilot.pause(0.3)
+        assert app.return_code == 0
+    drive(VillaNavApp(".", *launch.attach()), script)
+
+
+def test_abertura_em_terminal_pequeno_vira_aviso(tmp_path, monkeypatch):
+    monkeypatch.setenv("VILLANAV_RUNS", str(tmp_path))
+
+    async def script(app, pilot):
+        await settle(pilot)
+        assert "Terminal pequeno" in app.text and "888" not in app.text
+        await pilot.press("space")                      # nao avanca sem a tela inteira
+        await pilot.resize_terminal(80, 24)
+        await settle(pilot)
+        assert "Aperte uma tecla para continuar" in app.text
+        await pilot.press("q")
+    drive(VillaNavApp(".", *launch.attach()), script, size=(60, 15))
+
+
+def test_com_voo_em_andamento_nao_ha_abertura(mission):
+    async def script(app, pilot):
+        await settle(pilot)
+        assert "FASE executando" in app.text
+        assert "Aperte uma tecla para continuar" not in app.text
+    drive(mission.app(), script)

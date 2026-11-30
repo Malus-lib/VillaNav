@@ -72,6 +72,7 @@ def test_so_o_fluxo_completo_arma(tmp_path, monkeypatch):
         async def script():
             app = VillaNavApp(str(root))
             async with app.run_test(size=(80, 24)) as pilot:
+                await press(pilot, "space")                                  # abertura
                 await press(pilot, "enter", "down", "enter", "p")
                 await wait_for(pilot, lambda: "CHECKLIST PRE VOO" in app.text, 90, "o preflight")
                 await pilot.pause(0.5)
@@ -120,7 +121,10 @@ def open_tui(f, root):
 
 
 def confirm_up_to_v(terminal):
-    terminal.wait(lambda: "ESCOLHA A ROTINA" in terminal.text(), 30, "o inicio")
+    terminal.wait(lambda: "Aperte uma tecla" in terminal.text(), 30, "a abertura")
+    terminal.pump(0.5)
+    terminal.type(b" ")
+    terminal.wait(lambda: "ESCOLHA A ROTINA" in terminal.text(), 15, "o inicio")
     for key in (b"\r", b"\x1b[B", b"\r", b"p"):
         terminal.type(key)
         terminal.pump(0.4)

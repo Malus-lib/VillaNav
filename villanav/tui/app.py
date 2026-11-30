@@ -9,6 +9,7 @@ from textual.binding import Binding
 from textual.widgets import Static
 
 from villanav.tui import desenho, vistas
+from villanav.tui.abertura import Splash
 from villanav.tui.voo import SCREEN_ALERT, Flight
 
 REFRESH_S = 0.25
@@ -45,6 +46,8 @@ class VillaNavApp(App):
         self._stack = [vistas.Home(self)]
         if monitor is not None and running:      # missao em andamento: vai direto para ela
             self._stack.append(Flight(self, monitor))
+        else:
+            self._stack.append(Splash(self))
         self.set_interval(REFRESH_S, self.tick)
         self.tick()
 
@@ -134,6 +137,7 @@ class VillaNavApp(App):
         if self.view is None or not self.is_running:
             return
         width, height = self.size.width, self.size.height
+        shown = None
         if self.too_small():
             view = self.view
             self.text = desenho.small_screen(
@@ -142,4 +146,6 @@ class VillaNavApp(App):
                 self.flying, flight=isinstance(view, Flight))
         else:
             self.text = self.view.render(width, height)
-        self.query_one("#tela", Static).update(self.text)
+            if isinstance(self.view, Splash):
+                shown = self.view.colored(self.text, width)
+        self.query_one("#tela", Static).update(self.text if shown is None else shown)
