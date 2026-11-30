@@ -15,7 +15,6 @@ pytest.importorskip("textual")
 from tests.missions import Flight as Sim                        # noqa: E402
 from tests.test_tui_terminal import Terminal                    # noqa: E402
 from villanav.core import launch, session                       # noqa: E402
-from villanav.core.monitor import ALERT                         # noqa: E402
 from villanav.tui import vistas                                 # noqa: E402
 from villanav.tui.app import VillaNavApp                        # noqa: E402
 
@@ -214,7 +213,8 @@ def test_missao_morta_toma_a_tela(tmp_path):
                 await wait_for(pilot, lambda: "FASE executando" in app.text, 15, "o voo")
                 f.process.kill()
                 await wait_for(pilot, lambda: "!! ALERTA !!" in app.text, 20, "o alerta")
-                assert ALERT in app.text and "ASSUMA PELO RADIO" in app.text
+                assert "VILLANAV PAROU -- ASSUMA PELO RADIO (LAND)" in app.text
+                assert app.text.isascii()
 
         previous = signal.getsignal(signal.SIGINT)
         try:

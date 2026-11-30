@@ -8,9 +8,8 @@ from textual.app import App
 from textual.binding import Binding
 from textual.widgets import Static
 
-from villanav.core.monitor import ALERT
 from villanav.tui import desenho, vistas
-from villanav.tui.voo import Flight
+from villanav.tui.voo import SCREEN_ALERT, Flight
 
 REFRESH_S = 0.25
 
@@ -139,7 +138,7 @@ class VillaNavApp(App):
             view = self.view
             self.text = desenho.small_screen(
                 width, height, getattr(view, "state", None),
-                ALERT if getattr(view, "alert", None) else None,
+                SCREEN_ALERT if getattr(view, "alert", None) else None,
                 self.flying, flight=isinstance(view, Flight))
         else:
             self.text = self.view.render(width, height)

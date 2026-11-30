@@ -117,6 +117,8 @@ def test_missao_parada_toma_a_tela(mission):
         await settle(pilot)
         assert "VILLANAV PAROU" in app.text and "!! ALERTA !!" in app.text
         assert "A missao parou de responder." in app.text and "Log: runs/" in app.text
+        assert "VILLANAV PAROU -- ASSUMA PELO RADIO (LAND)" in app.text
+        assert app.text.isascii() and "?" not in app.text.split("Log: runs/")[1]
         assert "Ultimo estado: executando, altura 4.0 m, 5.0 m do ponto de partida." in app.text
         await pilot.press("ctrl+c")
         await settle(pilot)

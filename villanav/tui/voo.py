@@ -24,6 +24,14 @@ NOTICES = {
 }
 
 
+def plain(text):
+    """So caracteres simples na tela: o travessao das mensagens vira '--'."""
+    return text.replace("\u2014", "--").encode("ascii", "replace").decode()
+
+
+SCREEN_ALERT = plain(ALERT)
+
+
 class Flight(View):
     def __init__(self, app, monitor):
         self.app = app
@@ -54,7 +62,7 @@ class Flight(View):
         for line in step.lines:
             line = line.lstrip("\a")
             if not line.startswith("  ["):          # o resumo periodico ja esta nas barras
-                self.events.append(line.encode("ascii", "replace").decode())
+                self.events.append(plain(line))
         if step.alert and not self.alert:
             self.app.bell()
         self.alert = step.alert
@@ -88,7 +96,7 @@ class Flight(View):
     def render(self, width, height):
         if self.alert:
             return desenho.alert_screen(
-                ALERT, self.alert_lines(), "[CTRL+C] POUSAR" if self.flying else "[Q] Fechar",
+                SCREEN_ALERT, self.alert_lines(), "[CTRL+C] POUSAR" if self.flying else "[Q] Fechar",
                 width, height)
         notice = NOTICES.get(self.state.get("phase"))
         if self.finished is not None:
