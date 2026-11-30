@@ -141,6 +141,12 @@ def cmd_follow(args):
     return monitor.follow()
 
 
+def cmd_tui(args):
+    from villanav.tui import run
+
+    return run(args.pasta)
+
+
 def cmd_list(args):
     from villanav.core import drone  # noqa: F401  (registra os blocos)
     from villanav.blocks.base import REGISTRY
@@ -254,6 +260,9 @@ def build_parser():
     capture.add_argument("--saida", help="pasta das fotos (padrao: runs/<data>_captura)")
     capture.add_argument("--plugins", help="pasta de plugins (padrao: ./plugins)")
     capture.set_defaults(func=cmd_capture)
+    tui = sub.add_parser("tui", help="interface de terminal (extra 'tui')")
+    tui.add_argument("pasta", nargs="?", help="pasta do projeto (padrao: a atual)")
+    tui.set_defaults(func=cmd_tui)
     listing = sub.add_parser("list", help="lista os blocos disponiveis")
     listing.add_argument("--plugins")
     listing.set_defaults(func=cmd_list)

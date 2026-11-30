@@ -145,6 +145,12 @@ def test_captura_avisa_cam1_type_e_continua(tmp_path):
             assert process.poll() is None
             state = session.read_json(str(tmp_path / "runs" / "capture.json"))
             assert state["status"] == "pronta" and state["cam1_type"] == 0, state
+            screen = subprocess.run(
+                [sys.executable, "-m", "villanav.tui.mapa", str(f.profile), "plugins"],
+                cwd=ROOT, capture_output=True, text=True, timeout=60,
+                env=dict(os.environ, VILLANAV_RUNS=str(tmp_path / "runs"))).stdout
+            assert "captura rodando: pronta" in screen, screen        # a porta e dela
+            assert "CAM1_TYPE na Pixhawk: 0; precisa ser 5" in screen, screen
             process.send_signal(signal.SIGTERM)
             assert process.wait(20) == 0
         finally:
