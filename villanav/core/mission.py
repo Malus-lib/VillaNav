@@ -36,9 +36,20 @@ class Publisher(threading.Thread):
         super().__init__(daemon=True)
         self.path = path
         self.executor = None
+        self.info = None                  # nome e limites da rotina, para quem acompanha
         self.static = {"phase": "preparando", "final": False}
         self._halt = threading.Event()
         self._lock = threading.Lock()
+
+    def extras(self):
+        data = {}
+        if self.info:
+            data["info"] = self.info
+        if self.executor is not None:
+            since = self.executor.vehicle.airborne_since    # o mesmo relogio do limite
+            if since is not None:
+                data["elapsed_s"] = int(time.monotonic() - since)
+        return data
 
     def publish(self):
         with self._lock:
@@ -47,7 +58,8 @@ class Publisher(threading.Thread):
             if self.executor is not None:
                 data = self.executor.snapshot()
                 tick_age = time.monotonic() - self.executor.tick
-            data.update(updated=time.time(), pid=os.getpid(), tick_age=round(tick_age, 1))
+            data.update(self.extras(), updated=time.time(), pid=os.getpid(),
+                        tick_age=round(tick_age, 1))
             session.write_json(self.path, data)
             if self.executor is not None:
                 self._record()
@@ -87,6 +99,14 @@ def check_confirmation(job):
                       "Rode 'villanav run' de novo.")
 
 
+def flight_info(profile, header):
+    limits = header.limites
+    return {"routine": header.nome, "max_alt_m": limits.altura_max_m,
+            "max_dist_m": limits.distancia_max_m, "max_s": limits.duracao_max_s,
+            "min_voltage": round(profile.min_cell_flight_v * profile.cells, 2),
+            "full_voltage": round(4.2 * profile.cells, 2)}
+
+
 def run_mission(run_dir):
     interrupts = [0]
 
@@ -117,6 +137,7 @@ def run_mission(run_dir):
         if loaded.digest != job["routine_digest"] \
                 or file_digest(job["profile"]) != job["profile_digest"]:
             raise Blocked("rotina ou perfil mudaram depois da confirmacao")
+        publisher.info = flight_info(profile, loaded.header)
         services = build_services(profile, loaded.header, log, run_dir)
         adapter = PymavlinkAdapter(profile.device, profile.baud, log=log)
         adapter.connect()
@@ -166,6 +187,7 @@ def run_mission(run_dir):
                 final = publisher.executor.snapshot()
             except Exception:
                 final = {"armed": None, "arm_attempted": True}
+        final.update(publisher.extras())
         final.update(phase=phase, reason=reason, final=phase in FINAL_PHASES,
                      updated=time.time(), pid=os.getpid(), tick_age=0.0)
         session.write_json(state_path, final)
