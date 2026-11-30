@@ -166,6 +166,23 @@ só se o ODM **carrega** o que o VillaNav entregou.
    ```
    - [ ] terminou sem erro? Leu o `geo.txt` (todas as fotos) e não avisou sobre linhas ou EXIF?
 
+## 10. A interface de terminal (TUI) por SSH
+Com o SITL do passo 7 no seu computador e **sem hélices** em qualquer drone por perto.
+
+1. No Pi: `.venv/bin/pip install -e '.[tui]'`.
+2. Monte uma pasta de projeto com `rotinas/`, `profiles/` e `plugins/` (copie o `teste_pi.py`, o
+   `teste_pi.yaml` e os drivers de exemplo) e abra por SSH, com a janela em 80 x 24 ou maior:
+   `.venv/bin/villanav tui ~/projeto`.
+3. Anote (ver `tui.md`):
+   - [ ] as telas aparecem inteiras e legíveis no seu terminal? E por `tmux`?
+   - [ ] o treino sem voo e o teste do drone funcionam? A data e o código do arquivo mudam quando
+         você copia uma versão nova?
+   - [ ] voe no simulador pela TUI e aperte `Ctrl+C`: o voo simulado pousa?
+   - [ ] repita, **derrube o SSH** durante a espera e abra a TUI de novo: ela vai para o voo em
+         andamento?
+   - [ ] repita dentro do `tmux`, derrubando o SSH.
+   - [ ] durante o voo, quanto de CPU a TUI usa (`top`) e a temperatura sobe?
+
 ## Depois
 Traga as anotações, o arquivo do `bench` e as mensagens de erro. Só o que funcionar na placa
 passa a ser documentado como testado, com o modelo e a versão do sistema.

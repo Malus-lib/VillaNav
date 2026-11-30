@@ -11,6 +11,7 @@ git clone <repositorio> villanav && cd villanav
 python3 -m venv .venv                       # suporte oficial: Python 3.10 e 3.13
 .venv/bin/pip install -e .                  # so o nucleo
 .venv/bin/pip install -e '.[visao]'         # cameras, ArUco, cor
+.venv/bin/pip install -e '.[tui]'           # interface de terminal (ver tui.md)
 .venv/bin/pip install -e '.[onnx]'          # modelos ONNX
 .venv/bin/pip install -e '.[yolo]'          # Ultralytics (grande)
 .venv/bin/pip install -e '.[gpiozero]'      # driver de exemplo para Raspberry Pi (e o lgpio

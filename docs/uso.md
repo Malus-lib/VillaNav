@@ -13,6 +13,7 @@
 | `villanav list [--plugins PASTA]` | blocos disponíveis |
 | `villanav bench [--modelo M.onnx] [--camera F] [--carga S]` | mede o computador e sugere o que usar |
 | `villanav captura --perfil P.yaml [--saida PASTA]` | fotografa numa missão AUTO (ver `modo_captura.md`) |
+| `villanav tui [PASTA]` | interface de terminal sobre os mesmos comandos (ver `tui.md`; extra `tui`) |
 
 ## Uma rotina
 ```python
