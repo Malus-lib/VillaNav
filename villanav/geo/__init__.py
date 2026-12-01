@@ -25,6 +25,11 @@ def distance_m(lat0, lon0, lat, lon):
     return math.hypot(*north_east_m(lat0, lon0, lat, lon))
 
 
+def wrap_deg(degrees):
+    """O mesmo angulo entre -180 e 180."""
+    return (degrees + 180.0) % 360.0 - 180.0
+
+
 def body_to_north_east(forward_m, right_m, heading_deg):
     """Gira (frente, direita) do referencial do drone para (norte, leste)."""
     h = math.radians(heading_deg)

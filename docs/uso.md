@@ -50,6 +50,8 @@ A direção está no nome e os valores são **sempre positivos**:
 
 - "Frente" é a frente da Pixhawk. Cada `mover` parte de onde o drone está.
 - **O nariz só muda com `girar`** (e no `rtl`, que segue o ajuste do ArduPilot).
+- Os giros contam a partir do **rumo pedido**, não do lido: quatro giros de 90° voltam ao rumo
+  inicial. Se algo mudar o rumo em mais de 15°, vale o rumo atual.
 - Um valor negativo, ou duas direções opostas juntas, é recusado; o `--simular` mostra antes do voo.
 - Pode combinar direções: `mover(frente_m=3, direita_m=2)` vai em linha reta, na diagonal.
 - O drone ainda depende de bússola (ou outra fonte de proa) calibrada e de GPS.
@@ -151,6 +153,7 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `vigilancia.<condição>` | `pousar`, `rtl` ou `pairar` | ver `docs/seguranca.md` |
 | `board.max_temp_c` | temperatura máxima do computador de bordo | 80 |
 | `chegada` | tolerâncias e tempo dos movimentos (acima) | 0,7 m; 0,6 m; 0,4 m/s; 20 s; 2,5 |
+| `rtl.tempo_limite_s` | quanto o bloco `rtl` espera voltar e pousar (10 a 1800); a `duracao_max_s` da rotina continua valendo | 230 |
 | `cores` | faixas HSV próprias (ver Cores) | as quatro padrão |
 | `camera.fonte` | arquivo, pasta, vídeo, índice USB ou `nome:argumento` de um plugin, como `picamera2` (caminho relativo à pasta do perfil) | sem câmera |
 | `camera.hfov_graus` | campo de visão horizontal (necessário no `levantamento`) | nenhum |

@@ -43,6 +43,10 @@ DEFAULT_ARRIVAL = {
 }
 
 
+# quanto o bloco 'rtl' espera o drone voltar e pousar
+DEFAULT_RTL_TIMEOUT_S = 230.0
+
+
 # chaves aceitas em cada secao: um nome escrito errado nunca pode virar o padrao em silencio
 SECTION_KEYS = {
     "connection": {"device", "baud"},
@@ -55,6 +59,7 @@ SECTION_KEYS = {
     "permitir": {"armamento_sem_checagens"},
     "ajustes_vigilancia": set(DEFAULT_TUNING),
     "chegada": set(DEFAULT_ARRIVAL),
+    "rtl": {"tempo_limite_s"},
 }
 
 
@@ -89,6 +94,7 @@ class Profile:
     allow_skipped_arming_checks: bool = False
     watch_tuning: dict = field(default_factory=lambda: dict(DEFAULT_TUNING))
     arrival: dict = field(default_factory=lambda: dict(DEFAULT_ARRIVAL))
+    rtl_timeout_s: float = DEFAULT_RTL_TIMEOUT_S
     path: str = None
 
 
@@ -138,7 +144,7 @@ def load_profile(path):
         raise ProfileError("perfil vazio ou mal formado")
     known = {"name", "connection", "limits", "battery", "gps", "board", "failsafes",
              "vigilancia", "camera", "gpio", "permitir",
-             "ajustes_vigilancia", "cores", "chegada"}
+             "ajustes_vigilancia", "cores", "chegada", "rtl"}
     unknown = set(data) - known
     if unknown:
         raise ProfileError(f"perfil: chaves desconhecidas: {', '.join(sorted(unknown))}")
@@ -206,6 +212,8 @@ def load_profile(path):
                "fator_tempo": 1.0}
     for key in arrival:
         profile.arrival[key] = _number(arrival, key, "chegada", minimum[key], 600)
+    if "tempo_limite_s" in (data.get("rtl") or {}):
+        profile.rtl_timeout_s = _number(data["rtl"], "tempo_limite_s", "rtl", 10, 1800)
     if data.get("cores") is not None:
         profile.colors = _colors(data["cores"])
     if data.get("gpio") is not None:

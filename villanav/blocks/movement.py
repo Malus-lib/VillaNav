@@ -97,9 +97,10 @@ class Move(Block):
     def run(self, p, ctx):
         forward, right, up = _displacement(p)
         t = ctx.vehicle.telemetry()
-        if t.lat is None or t.heading is None:
+        heading = ctx.vehicle.heading()
+        if t.lat is None or heading is None:
             raise BlockError("sem posicao ou proa")
-        north, east = geo.body_to_north_east(forward, right, t.heading)
+        north, east = geo.body_to_north_east(forward, right, heading)
         lat, lon = geo.offset_latlon(t.lat, t.lon, north, east)
         _goto_and_wait(ctx, lat, lon, t.alt_rel + up,
                        p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
@@ -133,7 +134,7 @@ class YawParams:
 
 @register
 class Yaw(Block):
-    """Gira o nariz a partir da proa atual, ate 180 graus."""
+    """Gira o nariz ate 180 graus a partir da proa pedida antes (ou da atual)."""
     name = "girar"
     Params = YawParams
     timeout_s = 30.0
@@ -143,10 +144,13 @@ class Yaw(Block):
         if not 0 < abs(degrees) <= 180.0:
             raise BlockError("girar(): informe direita_graus ou esquerda_graus, de 0 a 180")
         t = ctx.vehicle.telemetry()
-        if t.heading is None:
+        base = ctx.vehicle.heading()
+        if t.heading is None or base is None:
             raise BlockError("sem proa")
-        target = (t.heading + degrees) % 360
-        ctx.vehicle.set_yaw(abs(degrees), relative=True, clockwise=degrees > 0)
+        target = (base + degrees) % 360
+        # o comando e relativo a proa lida: inclui o que faltou do giro anterior
+        turn = degrees + geo.wrap_deg(base - t.heading)
+        ctx.vehicle.set_yaw(abs(turn), relative=True, clockwise=turn > 0)
         ctx.wait_for(lambda t: t.heading is not None
                      and abs((t.heading - target + 180) % 360 - 180) < 5.0, 25.0, "girar")
 
@@ -202,4 +206,5 @@ class Rtl(Block):
 
     def run(self, p, ctx):
         ctx.vehicle.rtl()
-        _wait_landed(ctx, 230.0, "voltar e pousar")
+        ctx.allow(ctx.rtl_timeout_s + 5.0)       # o supervisor nao corta antes da espera
+        _wait_landed(ctx, ctx.rtl_timeout_s, "voltar e pousar")

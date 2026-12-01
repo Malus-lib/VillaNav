@@ -44,6 +44,7 @@ class Executor:
         self.vehicle.pre_arm = pre_arm
         self.context = Context(self.vehicle, log, self.abort_event, services)
         self.context.arrival = dict(profile.arrival)
+        self.context.rtl_timeout_s = profile.rtl_timeout_s
         self.watch = watch or Watch(adapter, profile, header.limites)
         self.phase = FLYING
         self.reason = ""

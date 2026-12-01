@@ -9,7 +9,11 @@ import time
 from villanav import geo
 from villanav.blocks.base import Aborted, BlockError, LimitExceeded
 from villanav.flight.adapter import MotionInhibited
-from villanav.safety.profile import DEFAULT_ARRIVAL
+from villanav.safety.profile import DEFAULT_ARRIVAL, DEFAULT_RTL_TIMEOUT_S
+
+# ate esta diferenca, a proa lida ainda esta assentando na pedida; acima dela, algo mudou o
+# rumo por fora e vale a lida
+HEADING_KEEP_DEG = 15.0
 
 
 class VehicleFacade:
@@ -25,6 +29,7 @@ class VehicleFacade:
         self.arm_attempted = False
         self.airborne_since = None
         self.pre_arm = None             # gancho do executor: rele tudo antes de armar
+        self._asked_heading = None      # proa pedida pelo ultimo giro ou movimento
 
     def telemetry(self):
         return self._adapter.telemetry()
@@ -89,15 +94,29 @@ class VehicleFacade:
             self.arm_attempted = True
         self._call(self._adapter.arm)
         self.airborne_since = time.monotonic()
+        self._asked_heading = None
         self._call(self._adapter.takeoff, alt_m)
+
+    def heading(self):
+        """Proa a usar em movimentos e giros: a pedida, e nao a lida, enquanto as duas forem
+        proximas. O giro e dado por concluido antes de assentar; usar a leitura somaria o que
+        faltou a cada giro. None sem telemetria."""
+        actual = self.telemetry().heading
+        if actual is None:
+            return None
+        asked = self._asked_heading
+        if asked is None or abs(geo.wrap_deg(asked - actual)) > HEADING_KEEP_DEG:
+            return actual
+        return asked
 
     def goto(self, lat, lon, alt_m):
         """Vai ao ponto mantendo o nariz onde esta; so set_yaw (girar) muda a proa."""
         self.check_target(lat, lon, alt_m)
-        heading = self.telemetry().heading
+        heading = self.heading()
         if heading is None:
             raise BlockError("sem proa")
         self._call(self._adapter.goto_global, lat, lon, alt_m, heading)
+        self._asked_heading = heading
 
     def velocity(self, forward=0.0, right=0.0, down=0.0, yaw_rate_deg=0.0):
         """Velocidade no referencial do drone; reenviar a cada menos de 1 s."""
@@ -118,21 +137,30 @@ class VehicleFacade:
                 and north * v_north + east * v_east > 0:
             raise LimitExceeded("no limite de distancia da rotina")
         self._call(self._adapter.velocity_body, forward, right, down, yaw_rate_deg)
+        if yaw_rate_deg:
+            self._asked_heading = None
 
     def set_speed(self, speed_ms):
         self.check_speed(speed_ms)
         self._call(self._adapter.set_speed, speed_ms)
 
     def set_yaw(self, degrees, relative=True, clockwise=True):
+        actual = self.telemetry().heading
         self._call(self._adapter.set_yaw, degrees, relative, clockwise)
+        if not relative:
+            self._asked_heading = degrees % 360
+        elif actual is not None:
+            self._asked_heading = (actual + (degrees if clockwise else -degrees)) % 360
 
     def hold(self):
         self._call(self._adapter.hold)
 
     def land(self):
+        self._asked_heading = None
         self._call(self._adapter.land)
 
     def rtl(self):
+        self._asked_heading = None
         self._call(self._adapter.rtl)
 
     def recent_statustext(self, seconds=3.0):
@@ -149,6 +177,7 @@ class Context:
         self.block_deadline = None          # lido pelo supervisor
         self.outer_deadline = None          # prazo do bloco que chamou o atual, se houver
         self.arrival = dict(DEFAULT_ARRIVAL)
+        self.rtl_timeout_s = DEFAULT_RTL_TIMEOUT_S
 
     def allow(self, seconds):
         """Garante ao bloco atual pelo menos 'seconds' a partir de agora (movimentos longos).
