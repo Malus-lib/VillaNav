@@ -1,0 +1,120 @@
+# VillaNav
+
+Caixa de ferramentas de missões no terminal para multirrotores com **ArduPilot**: você escreve
+rotinas curtas em Python, feitas de blocos, e as roda no computador de bordo (Linux) ligado à
+Pixhawk. O nome é uma homenagem a Heitor Villa-Lobos.
+
+```python
+from villanav.core.routine import Limites, Rotina
+
+ROTINA = Rotina(
+    nome="primeira",
+    limites=Limites(altura_max_m=8, distancia_max_m=15, velocidade_max_ms=2, duracao_max_s=120),
+)
+
+def executar(drone):
+    drone.decolar(altura_m=4)
+    drone.mover(frente_m=5)
+    drone.girar(direita_graus=90)
+    drone.mover(frente_m=5)
+    drone.pousar()
+```
+
+Não é um produto pronto nem resolve uma missão específica: é para construir e aprender.
+
+## O que foi testado
+> **Somente em simulação (ArduPilot SITL), com um quadricóptero simulado. Nada foi testado em
+> hardware:** nem controladora, nem placa, nem câmera, nem relé ou servo. Valores de bateria, GPS,
+> cores e limites nos exemplos não são recomendações.
+
+## Antes de voar, leia
+- O VillaNav **não substitui o piloto de segurança** com rádio, os failsafes do ArduPilot nem as
+  regras locais. Missão autônoma exige piloto com o rádio ligado, o drone à vista e pronto para
+  assumir.
+- `Ctrl+C` manda o drone pousar (LAND).
+- **Se o terminal fechar ou a conexão SSH cair, a missão continua.**
+- Se o VillaNav cair, o drone pode seguir até o último alvo enviado antes de parar.
+- Para assumir pela estação de solo, **troque o modo**: um "fly to here" em GUIDED não é percebido.
+
+Detalhes em [docs/seguranca.md](docs/seguranca.md).
+
+## Requisitos
+- ArduCopter numa Pixhawk ou compatível (somente multirrotores; PX4 não é suportado);
+- computador de bordo com Linux, ligado à Pixhawk por serial;
+- **Python 3.10 ou 3.13** (as versões com suporte oficial).
+
+## Instalação
+```bash
+git clone <endereco-do-repositorio> villanav && cd villanav
+python3 -m venv .venv
+.venv/bin/pip install -e .                  # so o nucleo
+.venv/bin/pip install -e '.[visao]'         # opcional: cameras, ArUco, cor
+.venv/bin/pip install -e '.[tui]'           # opcional: interface de terminal
+```
+Outros extras (ONNX, Ultralytics, drivers de exemplo) em [docs/instalacao.md](docs/instalacao.md).
+
+## Começar sem drone
+```bash
+.venv/bin/villanav run rotinas/quadrado.py --perfil profiles/vehicles/sitl_quad.yaml --simular
+```
+O `--simular` percorre a rotina num drone de mentira e confere os limites. Para voar no simulador,
+suba o ArduPilot SITL (ver [docs/instalacao.md](docs/instalacao.md)) e tire o `--simular`.
+
+Cada drone tem um **perfil** em YAML (porta, limites, bateria, GPS): copie
+`profiles/vehicles/exemplo.yaml`.
+
+## Comandos
+| Comando | O que faz |
+|---|---|
+| `villanav check` | confere o veículo e o que a rotina exige, sem armar |
+| `villanav run` | preflight, confirmação do operador e voo |
+| `villanav run --simular` | ensaio sem drone |
+| `villanav acompanhar` | reconecta ao andamento da missão |
+| `villanav captura` | fotografa durante uma missão AUTO feita na estação de solo |
+| `villanav bench` | mede o computador de bordo |
+| `villanav list` | lista os blocos |
+| `villanav tui [PASTA]` | interface de terminal, para usar por SSH (extra `tui`) |
+
+## Interface de terminal (TUI)
+`villanav tui` mostra os mesmos passos em telas de 80 x 24: não é um segundo caminho para voar.
+Em voo, **`Ctrl+C` manda LAND**; se a conexão cair, a missão continua.
+
+| Tela | Teclas |
+|---|---|
+| Abertura | qualquer tecla continua · `Q` sair |
+| Início | setas movem · `ENTER` escolhe · `P` preparar o voo · `T` treino sem voo · `M` mapeamento · `B` bench · `H` histórico · `Q` sair |
+| Preparar o voo | setas · `S` marca ou desmarca o item aberto · `C` conferi todo o checklist · `R` ler de novo · `ESC` voltar |
+| Confirmar | `V` arma e voa · qualquer outra tecla cancela |
+| Voo | `Ctrl+C` pousar · setas rolam os eventos · `Q` só depois do fim |
+| Treino sem voo | `H` hélices retiradas · `S` treinar · `A` câmera de mentira · `K` testar o drone · `ESC` voltar |
+| Mapeamento | `R` conferir de novo · `V` como instalar o início automático · `ESC` voltar |
+| Bench | `M` medir · `G` gravar o relatório · `ESC` voltar |
+| Histórico | setas · `ENTER` eventos · `ESC` voltar |
+
+Detalhes em [docs/tui.md](docs/tui.md).
+
+## Blocos
+| Para | Blocos |
+|---|---|
+| Voo | `decolar`, `mover`, `girar`, `ir_para_gps`, `esperar`, `pairar`, `pousar`, `rtl` |
+| Visão | `procurar_aruco`, `procurar_cor`, `procurar` (modelo neural), `centralizar` |
+| Câmera | `capturar_foto`, `levantamento` |
+| Saídas | `rele`, `servo` (experimentais; exigem um driver) |
+
+## Adaptar e construir
+Blocos, câmeras, sensores, modelos e drivers entram por plugin, sem alterar o núcleo:
+[docs/plugins.md](docs/plugins.md). Modelos de visão treinados por outras pessoas:
+[docs/modelos_proprios.md](docs/modelos_proprios.md). **Plugins e modelos são código com acesso ao
+sistema: use só o que você confia.**
+
+## Outras informações
+- O VillaNav usa pymavlink. Não há suporte oficial ao DroneKit por enquanto.
+- Cumprir as regras locais de voo é responsabilidade de quem usa o VillaNav.
+
+## Licença
+Copyright (C) 2026 Mateus Correia.
+[AGPL-3.0-or-later](LICENSE). A venda é permitida nos termos da licença. As dependências opcionais
+têm licenças próprias (a Ultralytics é AGPL-3.0). Modelos não são distribuídos com o projeto:
+confira a licença dos pesos que você usar.
+
+Para citar: [CITATION.cff](CITATION.cff).
