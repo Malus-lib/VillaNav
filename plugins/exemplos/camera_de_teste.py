@@ -7,7 +7,7 @@ Na rotina:   exige={"camera"}  e  drone.procurar_cor("vermelho")
 Rode com:    --plugins plugins/exemplos
 
 Para a SUA camera, troque o corpo das tres funcoes. Por exemplo, com um pipeline de
-GStreamer (exige um OpenCV compilado com GStreamer; o do pip nao vem assim; NAO TESTADO):
+GStreamer (exige um OpenCV compilado com GStreamer; o do pip nao vem assim; nunca testado):
 
     def __init__(self, argumento):
         self.captura = cv2.VideoCapture(argumento, cv2.CAP_GSTREAMER)

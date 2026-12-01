@@ -84,7 +84,7 @@ def test_modo_captura_em_auto_sem_comandar_o_voo(tmp_path):
             time.sleep(1.0)
             pilot = f.sitl.open_pilot()
             wait(lambda: "VN captura pronta" in texts(pilot), 60, "pronto")
-            with pytest.raises(CameraError, match="captura"):      # RF25
+            with pytest.raises(CameraError, match="captura"):
                 Camera(str(folder))
             process.send_signal(signal.SIGHUP)                      # sessao fechada
 
@@ -122,7 +122,7 @@ def test_modo_captura_em_auto_sem_comandar_o_voo(tmp_path):
         assert state["saved"] == len(rows) and state["directory"] == str(out), state
         summary = [t for t in texts(pilot) if t.startswith("VN fotos pedidas")]
         assert summary and summary[-1] == f"VN fotos pedidas {len(rows)} salvas {len(rows)}"
-        # RF20: nenhum comando de voo, modo, armamento ou parametro saiu do VillaNav
+        # nenhum comando de voo, modo, armamento ou parametro saiu do VillaNav
         kinds = {m.get_type() for m in f.proxy.seen}
         assert kinds <= {"HEARTBEAT", "COMMAND_LONG", "PARAM_REQUEST_READ", "STATUSTEXT"}, kinds
         commands = {m.command for m in f.proxy.seen if m.get_type() == "COMMAND_LONG"}

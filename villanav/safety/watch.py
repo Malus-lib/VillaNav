@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Mateus Correia
 """Vigilancia em voo. Cada condicao precisa persistir um tempo antes de disparar.
 
-Os limiares sao PROVISORIOS. Os failsafes do ArduPilot continuam sendo a protecao principal.
+Os limiares nao foram calibrados. Os failsafes do ArduPilot continuam sendo a protecao principal.
 """
 
 import glob

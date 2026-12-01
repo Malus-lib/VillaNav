@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Sensores ligados ao computador de bordo (RF13, RF15): so carga util e registro de dados.
+"""Sensores ligados ao computador de bordo: so carga util e registro de dados.
 
 Eles NAO sao criticos para o voo: latencia alta e sem garantia de tempo real. Nunca alimentam
 estabilizacao nem failsafe. Sensores criticos (rangefinder, fluxo optico, GPS) vao na Pixhawk.

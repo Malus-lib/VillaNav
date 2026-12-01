@@ -91,7 +91,7 @@ def fly(tmp_path, model, plugins, interrupt=False):
 @needs_models
 @pytest.mark.sitl
 def test_modelo_e_adaptador_de_fora_numa_rotina(tmp_path):
-    """Aceite da fase 6: o adaptador e um plugin e o modelo um arquivo solto."""
+    """O adaptador e um plugin e o modelo um arquivo solto."""
     plugins = tmp_path / "meus_plugins"
     plugins.mkdir()
     shutil.copy(os.path.join(EXAMPLES, "adaptador_yolox.py"), plugins)

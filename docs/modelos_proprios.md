@@ -59,10 +59,11 @@ for d in create_detector("modelos/yolox_nano.onnx").infer(cv2.imread("foto.jpg")
     print(d.cls, d.confidence, d.box)
 ```
 
-## Modelos públicos usados nos testes (não vão no repositório)
+## Modelos públicos usados nos testes
+Baixe com `python tools/baixar_modelos.py`.
 | Arquivo | Origem | Licença |
 |---|---|---|
-| `yolox_nano.onnx` | release 0.1.1rc0 de Megvii-BaseDetection/YOLOX | código Apache-2.0; **licença dos pesos não declarada pelos autores** (ver `06_LICENCAS.md`) |
+| `yolox_nano.onnx` | release 0.1.1rc0 de Megvii-BaseDetection/YOLOX | código Apache-2.0; **licença dos pesos não declarada pelos autores** |
 | `yolo26n.pt` | release v8.4.0 de ultralytics/assets | AGPL-3.0 |
 
-NCNN, Hailo e RKNN são extensões futuras: não há adaptador para eles.
+Não há adaptador para NCNN, Hailo ou RKNN.

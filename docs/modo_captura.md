@@ -17,7 +17,7 @@ rodando**. Ele não confere a missão. Dispare por distância (`DO_SET_CAM_TRIGG
 
 ## Perfil
 ```yaml
-camera: {fonte: 0, hfov_graus: 62, atraso_s: 0.0}   # 0 = camera USB (NAO TESTADA)
+camera: {fonte: 0, hfov_graus: 62, atraso_s: 0.0}   # 0 = camera USB (nunca testada)
 ```
 
 ## Rodar

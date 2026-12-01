@@ -100,7 +100,7 @@ def test_condicao_precisa_persistir():
 
 
 def test_sensor_externo_avisa_que_nao_e_critico(tmp_path):
-    """RF13/RF15: sensor de fora vira capacidade, com aviso no carregamento."""
+    """Sensor de fora vira capacidade, com aviso no carregamento."""
     from villanav.core.capabilities import build_services
     from villanav.safety.preflight import Report
 

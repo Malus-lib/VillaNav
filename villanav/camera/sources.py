@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Camada unica de camera. So este modulo abre dispositivos (RF23, RF25).
+"""Camada unica de camera. So este modulo abre dispositivos.
 
 Fontes do nucleo, que servem em qualquer computador: arquivo de imagem, pasta de imagens,
-arquivo de video e camera USB (V4L2, NAO TESTADA). As demais, de uma placa especifica, entram
+arquivo de video e camera USB (V4L2, nunca testada). As demais, de uma placa especifica, entram
 por plugin (register_camera); ex.: plugins/exemplos/camera_picamera2.py.
 """
 

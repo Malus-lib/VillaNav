@@ -11,7 +11,7 @@ ROTINA = Rotina(
     em_falha="rtl",
 )
 
-TENSAO_MINIMA_V = 11.8      # PROVISORIO, para a bateria de 3 celulas do SITL
+TENSAO_MINIMA_V = 11.8      # exemplo, para a bateria de 3 celulas do SITL
 
 
 def executar(drone):

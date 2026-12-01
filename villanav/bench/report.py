@@ -54,11 +54,11 @@ def render(r):
         t = r["thermal"]
         lines.append(f"Apos {t['seconds']:g} s de carga: queda de {t['drop_pct']}%, "
                      f"temperatura maxima {t['temp_max_c']} C")
-    provisional = " — PROVISORIA (modelo sintetico)" if inference and inference["synthetic"] \
+    provisional = " — INDICATIVA (modelo sintetico)" if inference and inference["synthetic"] \
         and r["class"] in "CD" else ""
     lines.append(f"\nClasse {r['class']}: {CLASSES[r['class']]}{provisional}")
     lines += [f"  sugestao: {s}" for s in r["suggestions"]]
-    lines.append("Limiares provisorios. O benchmark nao prova que a placa e segura para voar.")
+    lines.append("Limiares nao calibrados. O benchmark nao prova que a placa e segura para voar.")
     return "\n".join(lines)
 
 

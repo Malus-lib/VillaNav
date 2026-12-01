@@ -7,7 +7,7 @@ serviços. O que for do sistema, você faz; o `check` diz o que está impedindo.
 
 ## Passos
 ```bash
-git clone <repositorio> villanav && cd villanav
+git clone https://github.com/Malus-lib/VillaNav.git villanav && cd villanav
 python3 -m venv .venv                       # suporte oficial: Python 3.10 e 3.13
 .venv/bin/pip install -e .                  # so o nucleo
 .venv/bin/pip install -e '.[visao]'         # cameras, ArUco, cor
@@ -29,9 +29,9 @@ A porta e a forma de habilitá-la mudam de placa para placa. Para o Raspberry Pi
   login e **sim** à porta serial;
 - Pi 4: nos pinos 14/15 a porta principal é a *mini UART* (`/dev/ttyS0`), menos confiável em
   velocidades altas. A UART completa (`/dev/ttyAMA0`) vem ligada ao Bluetooth; movê-la para os
-  pinos exige ajuste no `config.txt` (VERIFICAR);
+  pinos exige ajuste no `config.txt` (consulte a documentação oficial);
 - Pi 5: por padrão a porta principal é o conector `UART` de depuração. A dos pinos 14/15 é a
-  `UART0` (`/dev/ttyAMA0`), que vem desligada (como ligar: VERIFICAR).
+  `UART0` (`/dev/ttyAMA0`), que vem desligada (como ligar: consulte a documentação oficial).
 
 Ajuste `connection.device` no perfil conforme o seu caso.
 

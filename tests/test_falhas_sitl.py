@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Testes de falha obrigatorios (07), no SITL, com o processo real da missao."""
+"""Testes de falha obrigatorios, no SITL, com o processo real da missao."""
 
 import os
 import signal
@@ -214,7 +214,7 @@ def test_processo_morto_gera_alerta(tmp_path):
         f.wait_airborne()
         monitor, lines = follow(f)
         threading.Timer(3.0, f.process.kill).start()
-        assert monitor.follow() == 3                  # RF29
+        assert monitor.follow() == 3
         assert any(ALERT in line for line in lines), lines
 
 
@@ -231,7 +231,7 @@ def test_processo_travado_gera_alerta(tmp_path):
 
 
 def test_terminal_fechado_missao_continua(tmp_path):
-    """Camada 3 pendente: a queda do terminal (SIGHUP) nao para nem derruba a missao."""
+    """Sem deteccao de presenca: a queda do terminal (SIGHUP) nao para nem derruba a missao."""
     with Flight(tmp_path) as f:
         f.start()
         f.wait_airborne()
@@ -336,7 +336,7 @@ def test_conexao_fechada_em_voo_reconecta_e_pousa(tmp_path):
 
 
 def test_acompanhar_reconecta_e_ctrl_c_pousa(tmp_path):
-    """RF19: outro terminal (sem ser o que iniciou) mostra o estado e manda LAND."""
+    """Outro terminal (sem ser o que iniciou) mostra o estado e manda LAND."""
     with Flight(tmp_path) as f:
         f.start()
         f.wait_airborne()

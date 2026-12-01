@@ -10,8 +10,8 @@
    ou QGroundControl. O preflight confere; o VillaNav não grava parâmetros.
 3. **Ctrl+C** no terminal comanda LAND, reenvia até confirmar e só então permite fechar.
 
-A detecção de presença do operador (agir sozinho quando o SSH cai) **ainda não existe**: o teste
-que a decide está pendente. **Se o terminal fechar ou a conexão cair, a missão continua.**
+O VillaNav **não detecta se o operador continua presente** e não age sozinho quando o SSH cai.
+**Se o terminal fechar ou a conexão cair, a missão continua.**
 
 ## O piloto manda
 Se o modo mudar sem pedido do VillaNav (rádio, estação de solo ou failsafe), ele não envia mais

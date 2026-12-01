@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Fase 1: preflight no SITL, com falhas simuladas que precisam bloquear."""
+"""Preflight no SITL, com falhas simuladas que precisam bloquear."""
 
 import time
 

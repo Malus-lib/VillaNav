@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Historico de posicao e atitude, interpolado no instante da imagem (RF24)."""
+"""Historico de posicao e atitude, interpolado no instante da imagem."""
 
 import bisect
 from collections import deque

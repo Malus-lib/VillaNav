@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Confirmacao do operador: ele valida os valores exibidos, sem digita-los (RF10).
+"""Confirmacao do operador: ele valida os valores exibidos, sem digita-los.
 
 Um 's' por grupo (padrao: Nao) e uma segunda pergunta, com outra tecla, para armar.
 Teclas apertadas antes da pergunta sao descartadas.

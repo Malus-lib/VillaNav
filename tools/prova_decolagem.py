@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Fase 0: prova de conexao, decolagem e pouso. SOMENTE SITL.
+"""Prova de conexao, decolagem e pouso. SOMENTE SITL.
 
 Uso:  python tools/prova_decolagem.py [--so-conectar]
 O script sobe o proprio SITL; recusa-se a armar se nao for simulacao local.

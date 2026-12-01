@@ -120,7 +120,7 @@ def thermal_stress(seconds):
             "drop_pct": round(100 * (1 - after / before), 1)}
 
 
-# limiares PROVISORIOS, a calibrar em placas reais
+# limiares nao calibrados em placas reais
 ARUCO_MAX_MS = 100.0
 SLOW_MAX_MS = 1000.0
 REALTIME_MAX_MS = 100.0

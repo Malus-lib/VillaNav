@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Perfil de veiculo (YAML). Os numeros dos exemplos sao PROVISORIOS, nao validados."""
+"""Perfil de veiculo (YAML). Os numeros dos exemplos sao ilustrativos, nao validados."""
 
 from dataclasses import dataclass, field
 
@@ -77,7 +77,7 @@ class Profile:
     min_sats: int
     max_hdop: float
     max_board_temp_c: float = 80.0
-    # limiares em voo (PROVISORIOS): a tensao cai sob carga, por isso sao menores
+    # limiares em voo (nao calibrados): a tensao cai sob carga, por isso sao menores
     min_cell_flight_v: float = 3.5
     min_remaining_flight_pct: float = 25.0
     required_failsafes: dict = field(default_factory=lambda: {

@@ -207,7 +207,7 @@ class Checklist:
     def toggle(self):
         """Marca ou desmarca o grupo ABERTO (o unico que o operador esta vendo).
 
-        A selecao NAO desce sozinha (decisao do autor): tecla presa ou acumulada no SSH fica no
+        A selecao NAO desce sozinha: tecla presa ou acumulada no SSH fica no
         mesmo item, sem marcar o que ninguem abriu."""
         if not self.report.ok or self.expired():
             return
@@ -329,7 +329,7 @@ class Prepare(View):
         others = [i for i in checklist.report.items if i.group not in checklist.groups]
         head = [f"{names}   Lido ha {checklist.age():.0f} de {VALID_S:.0f} s"]
         if self.result["routine"].get("ao_perder_ssh"):
-            head.append("[AVISO] 'ao_perder_ssh' ainda NAO tem efeito (presenca pendente).")
+            head.append("[AVISO] 'ao_perder_ssh' ainda NAO tem efeito (presenca nao detectada).")
         done = [line for i in others
                 for line in _hang(f"[{i.status:^5}] {i.name}: {i.value}", width - 4, 8)]
         rows = []

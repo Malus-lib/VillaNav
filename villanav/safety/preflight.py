@@ -177,7 +177,7 @@ def check_failsafes(adapter, profile, report, limits=None):
 
 
 def check_radio(adapter, report):
-    """RF28: radio ligado e LAND acessivel pelo radio. Somente leitura."""
+    """Radio ligado e LAND acessivel pelo radio. Somente leitura."""
     t = adapter.telemetry()
     signal = bool(t.rc_healthy) and bool(t.rc_channels) and any(
         800 <= v <= 2200 for v in t.rc_values[:4])

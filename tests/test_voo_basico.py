@@ -34,7 +34,7 @@ def test_quadrado_voa_e_respeita_velocidade(tmp_path):
                   and e["result"] == "ok"]
         assert blocks.count("mover") == 4 and blocks[-1] == "pousar"
         kinds = {e["kind"] for e in f.events()}
-        assert {"flight", "preflight", "ack", "goto", "mode", "armed"} <= kinds, kinds   # RNF3
+        assert {"flight", "preflight", "ack", "goto", "mode", "armed"} <= kinds, kinds
         rows = [json.loads(line) for line in open(f.run_dir + "/telemetry.jsonl")]
         assert len(rows) > 50 and max(r["alt_rel"] or 0 for r in rows) > 4.5
         assert all(r["lat"] for r in rows if r["armed"])

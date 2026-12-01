@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Tela de abertura (aprovada pelo autor: versao N2). Pulada quando ha um voo em andamento."""
+"""Tela de abertura. Pulada quando ha um voo em andamento."""
 
 from villanav.tui import desenho
 from villanav.tui.vistas import View

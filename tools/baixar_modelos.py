@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Mateus Correia
 """Baixa os modelos publicos usados nos exemplos para modelos/ e confere o SHA-256.
 
-Licencas: yolox_nano.onnx — projeto YOLOX, Apache-2.0 (VERIFICAR se vale para os pesos);
+Licencas: yolox_nano.onnx — projeto YOLOX, Apache-2.0 (pesos sem licenca declarada);
 yolo26n.pt — Ultralytics, AGPL-3.0. Os arquivos nao vao para o repositorio.
 """
 

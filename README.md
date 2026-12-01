@@ -45,7 +45,7 @@ Detalhes em [docs/seguranca.md](docs/seguranca.md).
 
 ## Instalação
 ```bash
-git clone <endereco-do-repositorio> villanav && cd villanav
+git clone https://github.com/Malus-lib/VillaNav.git villanav && cd villanav
 python3 -m venv .venv
 .venv/bin/pip install -e .                  # so o nucleo
 .venv/bin/pip install -e '.[visao]'         # opcional: cameras, ArUco, cor

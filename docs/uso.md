@@ -142,8 +142,8 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 |---|---|---|
 | `limits` | tetos que nenhuma rotina pode passar | obrigatório |
 | `battery.min_cell_v` | mínimo por célula para decolar | obrigatório |
-| `battery.min_cell_flight_v` | abaixo disso, em voo, o VillaNav age | 3.5 (provisório) |
-| `battery.min_remaining_flight_pct` | idem, carga restante | 25 (provisório) |
+| `battery.min_cell_flight_v` | abaixo disso, em voo, o VillaNav age | 3.5 (não calibrado) |
+| `battery.min_remaining_flight_pct` | idem, carga restante | 25 (não calibrado) |
 | `failsafes.<bateria\|radio\|gcs\|geofence>` | `false` transforma bloqueio em aviso | `true` |
 | `permitir.armamento_sem_checagens` | aceita voar com checagens de armamento do ArduPilot desativadas (por sua conta; pede confirmação à parte) | `false` |
 | `ajustes_vigilancia.folga_altura_m`, `folga_distancia_m` | folga além dos limites da rotina antes de agir | 1.5, 3 |

@@ -4,7 +4,7 @@
 
 Iniciado somente por 'villanav run', depois do preflight e da confirmacao do operador.
 Ctrl+C chega como SIGINT, repassado pelo acompanhamento. A queda do terminal nao o encerra
-(a deteccao de presenca do operador, camada 3, ainda nao existe).
+(a presenca do operador nao e detectada).
 """
 
 import json
@@ -65,7 +65,7 @@ class Publisher(threading.Thread):
                 self._record()
 
     def _record(self):
-        """Telemetria do voo (RNF3): uma linha a cada gravacao do estado."""
+        """Telemetria do voo: uma linha a cada gravacao do estado."""
         t = self.executor.adapter.telemetry()
         row = {"t": round(time.time(), 3), "phase": self.executor.phase, "mode": t.mode,
                "armed": t.armed, "lat": t.lat, "lon": t.lon, "alt_rel": t.alt_rel, "vn": t.vn,

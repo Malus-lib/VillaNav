@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# RASCUNHO, NUNCA EXECUTADO. So roda quando alguem manda (aba Actions, "Run workflow").
+# NUNCA EXECUTADO. So roda quando alguem manda (aba Actions, "Run workflow").
 # Testes sem voo e com voo no SITL, nas versoes de Python com suporte oficial.
 name: testes
 

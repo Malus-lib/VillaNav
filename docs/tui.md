@@ -46,7 +46,9 @@ toma a tela se o processo da missão parar. O rádio continua sendo a proteção
 ## Preparar e voar
 1. Escolha rotina e perfil no Início e aperte `P`.
 2. O VillaNav lê o drone (nada é armado). Com uma falha, o voo fica bloqueado.
-3. No **CHECKLIST PRE VOO**, leia o item aberto, aperte `S` e vá ao próximo com a seta. Só o item\n   aberto pode ser marcado; a seleção não desce sozinha, para uma tecla presa ou acumulada no SSH\n   não marcar o que você não abriu.
+3. No **CHECKLIST PRE VOO**, leia o item aberto, aperte `S` e vá ao próximo com a seta. Só o item
+   aberto pode ser marcado; a seleção não desce sozinha, para uma tecla presa ou acumulada no SSH
+   não marcar o que você não abriu.
 4. Com todos marcados, `C`.
 5. Na pergunta final, `V`.
 

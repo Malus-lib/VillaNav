@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Modo captura (RF20-RF22): a missao e voada em AUTO; o VillaNav so fotografa.
+"""Modo captura: a missao e voada em AUTO; o VillaNav so fotografa.
 
 NAO envia nenhum comando de voo, modo, armamento ou parametro (le o CAM1_TYPE). Avisa a
 estacao de solo por STATUSTEXT (so neste modo). Roda sem terminal; encerra com SIGINT/SIGTERM.

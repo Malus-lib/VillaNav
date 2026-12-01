@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""RF3: recusar outro autopiloto ou tipo de veiculo (HEARTBEAT falso por UDP)."""
+"""Recusar outro autopiloto ou tipo de veiculo (HEARTBEAT falso por UDP)."""
 
 import threading
 from contextlib import contextmanager

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Faixas e pontos de foto de um levantamento (RF14), a partir do campo de visao da camera.
+"""Faixas e pontos de foto de um levantamento, a partir do campo de visao da camera.
 
 Supoe camera apontada para baixo, terreno plano e a largura da imagem atravessada ao voo.
-As sobreposicoes padrao sao PROVISORIAS (VERIFICAR na documentacao do OpenDroneMap).
+As sobreposicoes padrao sao um ponto de partida: confira a documentacao do OpenDroneMap.
 """
 
 import math

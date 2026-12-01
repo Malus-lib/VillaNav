@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Alinhamento entre o relogio do computador de bordo e o da Pixhawk (RF24).
+"""Alinhamento entre o relogio do computador de bordo e o da Pixhawk.
 
 Cada mensagem traz time_boot_ms (relogio da Pixhawk) e chega num instante monotonico local.
 A diferenca observada e (deslocamento + atraso do enlace); a menor diferenca recente e a

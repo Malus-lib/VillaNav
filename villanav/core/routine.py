@@ -39,7 +39,7 @@ class Rotina:
     exige: set = field(default_factory=set)
     modelos: dict = field(default_factory=dict)
     em_falha: str = "pousar"
-    ao_perder_ssh: str = None    # reservado: a deteccao de presenca ainda nao existe
+    ao_perder_ssh: str = None    # reservado: a presenca do operador nao e detectada
     pasta: str = field(default=None, init=False)   # preenchida ao carregar o arquivo
 
     def __post_init__(self):

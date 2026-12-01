@@ -1,9 +1,9 @@
-# RASCUNHO. Na publicacao: acrescentar repository-code e date-released, e trocar a versao.
 cff-version: 1.2.0
 message: "Se este software ajudar o seu trabalho, cite-o."
 title: "VillaNav"
 abstract: "Caixa de ferramentas de missoes no terminal para multirrotores ArduPilot."
 type: software
+repository-code: "https://github.com/Malus-lib/VillaNav"
 authors:
   - given-names: Mateus
     family-names: Correia

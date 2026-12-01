@@ -23,7 +23,7 @@ def run(project=None):
             print(f"pasta de projeto nao encontrada: {project}")
             return 2
         os.chdir(project)               # runs/ e caminhos relativos, como na linha de comando
-    # Ctrl+C como sinal de verdade, o mesmo caminho da linha de comando (ver PLANO_TUI)
+    # Ctrl+C como sinal de verdade, o mesmo caminho da linha de comando
     os.environ["TEXTUAL_ALLOW_SIGNALS"] = "1"
     try:
         from villanav.tui.app import VillaNavApp

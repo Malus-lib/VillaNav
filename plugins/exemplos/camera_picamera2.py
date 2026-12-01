@@ -6,7 +6,7 @@ Perfil:   camera: {fonte: "picamera2"}        ou "picamera2:1" para a segunda ca
 Rode com: --plugins plugins/exemplos (ou copie este arquivo para a sua pasta de plugins)
 
 O picamera2 vem do sistema ('sudo apt install python3-picamera2'); para o ambiente virtual
-enxerga-lo, crie-o com '--system-site-packages' (VERIFICAR na sua versao do sistema).
+enxerga-lo, crie-o com '--system-site-packages' (confira na sua versao do sistema).
 
 NUNCA TESTADO numa camera (so com uma biblioteca falsa).
 """

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Acompanhamento no terminal (RF19), repasse do Ctrl+C e alerta de queda (RF29).
+"""Acompanhamento no terminal, repasse do Ctrl+C e alerta de queda.
 
 Este programa so mostra e repassa sinais; nao controla o voo.
 

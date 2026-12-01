@@ -1,7 +1,7 @@
-# Roteiro: primeiro teste num Raspberry Pi 4 ou 5
+# Guia: primeiro teste num Raspberry Pi 4 ou 5
 
-**Nada deste roteiro foi executado numa placa.** Ele existe para ser seguido, corrigido e então
-virar documentação. Anote cada resultado, inclusive o que der errado, com a mensagem exata.
+**Este guia nunca foi executado numa placa:** algum passo pode falhar. Anote cada resultado,
+inclusive o que der errado, com a mensagem exata.
 
 Sem controladora, o voo continua simulado: o SITL roda no seu computador e o Raspberry Pi se
 conecta a ele pela rede. Câmeras, relé e servo são os de verdade. **Nenhum motor é envolvido.**
@@ -10,15 +10,14 @@ conecta a ele pela rede. Câmeras, relé e servo são os de verdade. **Nenhum mo
 Modelo do Pi e RAM; sistema (`cat /etc/os-release`); `python3 --version`; modelo das câmeras.
 
 **O VillaNav tem suporte oficial só ao Python 3.10 e 3.13.** Use um sistema com 3.13 (o Raspberry
-Pi OS baseado no Debian Trixie; VERIFICAR). A versão anterior, Bookworm, traz o 3.11, sem suporte.
+Pi OS baseado no Debian Trixie; confira com `python3 --version`). A versão anterior, Bookworm,
+traz o 3.11, sem suporte.
 
 ## 1. Levar o projeto para o Pi
-O repositório não tem cópia remota. No seu computador:
+No Pi:
 ```bash
-cd ~/Documents/VillaNav && git bundle create /tmp/villanav.bundle --all
-scp /tmp/villanav.bundle USUARIO@IP_DO_PI:
+git clone https://github.com/Malus-lib/VillaNav.git villanav && cd villanav
 ```
-No Pi: `git clone villanav.bundle villanav && cd villanav`.
 
 ## 2. Instalar
 ```bash
@@ -27,7 +26,7 @@ python3 -m venv --system-site-packages .venv         # para enxergar o picamera2
 .venv/bin/pip install -e '.[visao,gpiozero]'
 .venv/bin/villanav list --plugins plugins/exemplos
 ```
-VERIFICAR e anotar:
+Conferir e anotar:
 - [ ] o `pip` instalou sem compilar?
 - [ ] `.venv/bin/python -c "import lgpio, gpiozero"` funciona? (o `lgpio` vem do sistema: o `pip`
       não tem pacote pronto para o 3.13)
@@ -47,7 +46,7 @@ VillaNav é 80 °C.
 ls /dev/video*                                        # com a webcam ligada
 .venv/bin/villanav bench --camera 0 --carga 0         # troque 0 pelo indice certo
 ```
-- [ ] abriu? taxa e resolução? No Pi, o índice 0 pode não ser a webcam (VERIFICAR).
+- [ ] abriu? taxa e resolução? No Pi, o índice 0 pode não ser a webcam.
 - [ ] desligue o cabo durante o passo 7 e anote o que acontece.
 
 ## 5. Câmera CSI
@@ -98,15 +97,15 @@ Salve como `testar_saidas.py` e rode `.venv/bin/python testar_saidas.py teste_pi
 - [ ] o servo vai aos três ângulos? Treme?
 - [ ] o que acontece com os dois quando o script termina?
 - [ ] (opcional) os drivers de `saida_kernel.py`: exigem `pip install gpiod`, descobrir a linha
-      com `gpioinfo` e habilitar o PWM no sistema (`dtoverlay`, VERIFICAR para Pi 4 e Pi 5).
+      com `gpioinfo` e habilitar o PWM no sistema (`dtoverlay`; consulte a documentação oficial do seu modelo).
 
 ## 7. Missão com voo simulado e hardware real
 No **seu computador**, numa rede em que você confia (o simulador aceita qualquer conexão):
 ```bash
 mkdir -p /tmp/vn-sitl && cd /tmp/vn-sitl
-~/src/ardupilot/build/sitl/bin/arducopter --model quad --speedup 1 -I0 \
+~/ardupilot/build/sitl/bin/arducopter --model quad --speedup 1 -I0 \
   --home -22.0,-47.9,800,0 \
-  --defaults ~/src/ardupilot/Tools/autotest/default_params/copter.parm,$HOME/Documents/VillaNav/tests/sitl_params.parm
+  --defaults ~/ardupilot/Tools/autotest/default_params/copter.parm,$HOME/villanav/tests/sitl_params.parm
 ```
 No **Pi**, acrescente `camera: {fonte: 0, hfov_graus: 62}` ao `teste_pi.yaml` (ou
 `fonte: "picamera2"`) e crie `teste_pi.py`:
@@ -135,8 +134,8 @@ def executar(drone):
 - [ ] o `check` e a confirmação passam? Alguma falha de rede ou de telemetria parada?
 - [ ] LED e servo reagem à cor? A foto saiu em `runs/.../fotos`?
 - [ ] repita e aperte `Ctrl+C` durante a espera: o voo simulado pousa? O que fazem LED e servo?
-- [ ] repita e feche a sessão SSH durante a espera: anote o que acontece (hoje, a missão deve
-      continuar). Isso também alimenta o teste de presença do operador.
+- [ ] repita e feche a sessão SSH durante a espera: anote o que acontece (a missão deve
+      continuar).
 
 ## 8. Opcional: modelo neural
 `.venv/bin/pip install -e '.[yolo]'` (grande) e `.venv/bin/python tools/baixar_modelos.py`;
@@ -159,7 +158,7 @@ só se o ODM **carrega** o que o VillaNav entregou.
    - [ ] os avisos `VN ...` apareceram no QGroundControl ou Mission Planner?
    - [ ] quantas fotos pedidas e quantas salvas?
 4. Copie a pasta `projetos/` para o computador e rode só a etapa de carga do ODM (exige Docker;
-   comando a VERIFICAR na documentação do ODM):
+   confira o comando na documentação do ODM):
    ```bash
    docker run --rm -v "$PWD/projetos:/datasets" opendronemap/odm \
        --project-path /datasets teste --end-with dataset
@@ -184,5 +183,5 @@ Com o SITL do passo 7 no seu computador e **sem hélices** em qualquer drone por
    - [ ] durante o voo, quanto de CPU a TUI usa (`top`) e a temperatura sobe?
 
 ## Depois
-Traga as anotações, o arquivo do `bench` e as mensagens de erro. Só o que funcionar na placa
-passa a ser documentado como testado, com o modelo e a versão do sistema.
+Para relatar o resultado, junte as anotações, o arquivo do `bench` e as mensagens de erro, com o
+modelo da placa e a versão do sistema.

@@ -109,7 +109,7 @@ def cmd_run(args):
     try:
         launch.precheck(profile, loaded.header)
         if loaded.header.ao_perder_ssh:
-            print("AVISO: 'ao_perder_ssh' ainda NAO tem efeito (deteccao de presenca pendente).")
+            print("AVISO: 'ao_perder_ssh' ainda NAO tem efeito (a presenca do operador nao e detectada).")
         launch.ensure_port_free()
         report, read_at = launch.preflight(profile, loaded.header)
         if not report.ok:
@@ -222,7 +222,7 @@ def cmd_capture(args):
                        delay_s=float(profile.camera.get("atraso_s", 0.0)),
                        state_path=os.path.join(session.runs_root(), "capture.json"))
     mode.install_signals()
-    signal.signal(signal.SIGHUP, signal.SIG_IGN)      # segue sem sessao aberta (RF21)
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)      # segue sem sessao aberta
     try:
         adapter.connect()
         if not mode.start():

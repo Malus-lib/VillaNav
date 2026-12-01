@@ -6,7 +6,7 @@ Serve de modelo para escrever o seu: so e preciso load() e infer(). O que muda d
 para outro e o preparo da imagem e a leitura da saida.
 
 Modelo publico testado: yolox_nano.onnx (release 0.1.1rc0 de Megvii-BaseDetection/YOLOX,
-codigo Apache-2.0; VERIFICAR se a licenca vale para os pesos). O nome do arquivo deve
+codigo Apache-2.0; os autores nao declaram a licenca dos pesos). O nome do arquivo deve
 comecar com 'yolox'. Precisa de: pip install villanav[visao,onnx]
 """
 

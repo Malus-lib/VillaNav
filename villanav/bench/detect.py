@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Mateus Correia
 """Identifica a placa e os aceleradores. So le arquivos do sistema.
 
-'root' permite testar com uma arvore de arquivos falsa. Deteccao em placas reais: VERIFICAR
-(nao ha hardware para testar).
+'root' permite testar com uma arvore de arquivos falsa. Deteccao em placas reais:
+nunca testada.
 """
 
 import glob

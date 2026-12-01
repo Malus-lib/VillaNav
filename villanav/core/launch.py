@@ -52,7 +52,7 @@ def ensure_no_mission():
 
 
 def ensure_port_free():
-    """Recusa abrir a porta da Pixhawk com missao ou captura em andamento (decisao do autor)."""
+    """Recusa abrir a porta da Pixhawk com missao ou captura em andamento."""
     ensure_no_mission()
     reason = port.capture_holds_port()
     if reason:
