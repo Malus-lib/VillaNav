@@ -11,23 +11,6 @@ alterar o núcleo. O nome homenageia o compositor e maestro Heitor Villa-Lobos.
 
 > **Testado somente em simulação (ArduPilot SITL).** Nada foi testado em hardware ainda.
 
-## Adaptar e construir
-**Feito para ser adaptado.** O VillaNav é uma base, não uma solução fechada: cada parte foi
-pensada para ser trocada, estendida ou reescrita conforme a sua missão. Os blocos de movimento
-mostram isso bem. Eles voam o drone de verdade e dão conta de missões simples, mas existem
-principalmente para mostrar como as peças se encaixam. Funcionam bem no caso geral, e por isso
-mesmo não são afinados para nenhuma tarefa em particular. Se a sua
-missão pede mais precisão, outro jeito de chegar ao ponto ou um comportamento que ninguém
-imaginou, escreva os seus blocos usando os do VillaNav como ponto de partida. Abra o código,
-experimente no simulador e faça o VillaNav voar do jeito que precisar.
-
-Blocos, câmeras, sensores, modelos e drivers entram por plugin, sem alterar o núcleo:
-[docs/plugins.md](docs/plugins.md). Como as peças funcionam por dentro, para mudar um bloco ou
-escrever o seu: [docs/como_funciona.md](docs/como_funciona.md) e
-[docs/como_criar_um_bloco.md](docs/como_criar_um_bloco.md). Modelos de visão treinados por outras pessoas:
-[docs/modelos_proprios.md](docs/modelos_proprios.md). **Plugins e modelos são código com acesso ao
-sistema.**
-
 ## O que você encontra ao baixar
 Depois do `git clone` (e da limpeza sugerida logo abaixo) no computador de bordo:
 
@@ -63,6 +46,15 @@ eventos, telemetria e fotos), `profiles/boards/` (resultado do `bench`) e `model
 de visão baixados).
 
 ## Uma rotina
+A missão é um arquivo Python com duas partes:
+- `ROTINA`: o nome e os limites que a missão não pode passar (altura, distância do ponto de
+  decolagem, velocidade e duração). Um movimento fora deles é recusado antes de ser enviado,
+  passar da duração aciona o `em_falha`, e os limites não podem passar dos tetos do perfil do
+  drone. Aqui também se declara o que a missão
+  usa (câmera, modelo de visão, sensores) e o que fazer se algo falhar (`em_falha`);
+- `executar(drone)`: o que o drone faz, em ordem. Cada `drone.<bloco>()` só volta quando a ação
+  termina, e entre um bloco e outro vale qualquer Python: `if`, laços, funções, contas.
+
 ```python
 from villanav.core.routine import Limites, Rotina
 
@@ -81,6 +73,10 @@ def executar(drone):
 Antes de armar, o VillaNav confere o veículo e a rotina e mostra os valores lidos. O operador
 confirma cada grupo com uma tecla, sem digitar números. Durante o voo, `Ctrl+C` manda pousar.
 
+Outros exemplos em `rotinas/`: `condicao.py` escolhe o caminho pela tensão da bateria,
+`marcador.py` procura um marcador ArUco e `com_modelo/onibus.py` usa um modelo de visão. Todos os
+blocos e leituras estão em [docs/uso.md](docs/uso.md).
+
 <table>
   <tr>
     <td width="55%"><img src="docs/img/tui_voo.png"
@@ -93,6 +89,25 @@ confirma cada grupo com uma tecla, sem digitar números. Durante o voo, `Ctrl+C`
     <td><sub>rotinas/quadrado.py no simulador: trajeto pela telemetria gravada e o quadrado pedido</sub></td>
   </tr>
 </table>
+
+## Feito para ser adaptado
+O VillaNav é uma base, não uma solução fechada: cada parte foi pensada para ser trocada,
+estendida ou reescrita conforme a sua missão. Os blocos de movimento mostram isso bem. Eles voam
+o drone de verdade e dão conta de missões simples, mas existem principalmente para mostrar como
+as peças se encaixam. Funcionam bem no caso geral, e por isso mesmo não são afinados para
+nenhuma tarefa em particular. Se a sua missão pede mais precisão, outro jeito de chegar ao ponto
+ou um comportamento que ninguém imaginou, escreva os seus blocos usando os do VillaNav como ponto
+de partida. Abra o código, experimente no simulador e faça o VillaNav voar do jeito que precisar.
+
+- [docs/plugins.md](docs/plugins.md): blocos, câmeras, sensores, modelos e drivers por plugin,
+  sem alterar o núcleo;
+- [docs/como_funciona.md](docs/como_funciona.md): como as peças funcionam por dentro;
+- [docs/como_criar_um_bloco.md](docs/como_criar_um_bloco.md): escrever um bloco ou mudar um que
+  já existe;
+- [docs/modelos_proprios.md](docs/modelos_proprios.md): modelos de visão treinados por outras
+  pessoas.
+
+**Plugins e modelos são código com acesso ao sistema.**
 
 ## O que foi testado
 > **Somente em simulação (ArduPilot SITL), com um quadricóptero simulado. Nada foi testado em
@@ -184,7 +199,6 @@ Detalhes em [docs/tui.md](docs/tui.md).
 | Visão | `procurar_aruco`, `procurar_cor`, `procurar` (modelo neural), `centralizar` |
 | Câmera | `capturar_foto`, `levantamento` |
 | Saídas | `rele`, `servo` (experimentais; exigem um driver) |
-
 
 ## Outras informações
 - O VillaNav usa pymavlink. Não há suporte oficial ao DroneKit por enquanto.
