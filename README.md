@@ -12,7 +12,7 @@ alterar o núcleo. O nome homenageia o compositor e maestro Heitor Villa-Lobos.
 > **Testado somente em simulação (ArduPilot SITL).** Nada foi testado em hardware ainda.
 
 ## O que você encontra ao baixar
-Depois do `git clone` no computador de bordo:
+Depois do `git clone` (e da limpeza sugerida logo abaixo) no computador de bordo:
 
 ```text
 villanav/
@@ -170,20 +170,20 @@ Detalhes em [docs/tui.md](docs/tui.md).
 
 ## Adaptar e construir
 **Feito para ser adaptado.** O VillaNav é uma base, não uma solução fechada: cada parte foi
-pensada para ser trocada, estendida ou reescrita conforme a **sua** missão. Os blocos de movimento
+pensada para ser trocada, estendida ou reescrita conforme a sua missão. Os blocos de movimento
 mostram isso bem. Eles voam o drone de verdade e dão conta de missões simples, mas existem
 principalmente para mostrar como as peças se encaixam. Funcionam bem no caso geral, e por isso
-mesmo não são afinados para nenhuma tarefa em particular. **Esse ajuste fino é seu.** Se a sua
+mesmo não são afinados para nenhuma tarefa em particular. Se a sua
 missão pede mais precisão, outro jeito de chegar ao ponto ou um comportamento que ninguém
-imaginou, escreva os seus blocos, usando os do VillaNav como ponto de partida. **Abra o código,
-experimente no simulador e faça o VillaNav voar do seu jeito.**
+imaginou, escreva os seus blocos usando os do VillaNav como ponto de partida. Abra o código,
+experimente no simulador e faça o VillaNav voar do jeito que precisar.
 
 Blocos, câmeras, sensores, modelos e drivers entram por plugin, sem alterar o núcleo:
 [docs/plugins.md](docs/plugins.md). Como as peças funcionam por dentro, para mudar um bloco ou
 escrever o seu: [docs/como_funciona.md](docs/como_funciona.md) e
 [docs/como_criar_um_bloco.md](docs/como_criar_um_bloco.md). Modelos de visão treinados por outras pessoas:
 [docs/modelos_proprios.md](docs/modelos_proprios.md). **Plugins e modelos são código com acesso ao
-sistema: use só o que você confia.**
+sistema.**
 
 ## Outras informações
 - O VillaNav usa pymavlink. Não há suporte oficial ao DroneKit por enquanto.
@@ -191,8 +191,7 @@ sistema: use só o que você confia.**
 
 ## Licença
 Copyright (C) 2026 Mateus Correia.
-[AGPL-3.0-or-later](LICENSE). A venda é permitida nos termos da licença. As dependências opcionais
-têm licenças próprias (a Ultralytics é AGPL-3.0). Modelos não são distribuídos com o projeto:
+[AGPL-3.0-or-later](LICENSE). Modelos não são distribuídos com o projeto:
 confira a licença dos pesos que você usar.
 
 Para citar: [CITATION.cff](CITATION.cff).
