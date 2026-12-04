@@ -61,6 +61,7 @@ from villanav.core.routine import Limites, Rotina
 ROTINA = Rotina(
     nome="primeira",
     limites=Limites(altura_max_m=8, distancia_max_m=15, velocidade_max_ms=2, duracao_max_s=120),
+    em_falha="pousar",      # pousar | rtl | pairar
 )
 
 def executar(drone):
