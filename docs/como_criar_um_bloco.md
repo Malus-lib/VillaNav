@@ -118,9 +118,8 @@ São aproximações planas, boas para poucas centenas de metros.
 
 ## Os blocos de movimento por dentro
 Estes blocos são um ponto de partida: atendem bem o caso geral e mostram como comandar o veículo,
-mas não foram ajustados para nenhuma missão específica. **Fique à vontade para** mudá-los, ou
-escrever os seus, conforme o que a sua missão exige. **O simulador está aí para você testar sem
-medo.**
+mas não foram ajustados para nenhuma missão específica. Fique à vontade para mudá-los, ou
+escrever os seus, conforme o que a sua missão exige. Use o simulador sempre se sentir necessidade.
 
 Código: `villanav/blocks/movement.py` e, para `centralizar`, `villanav/blocks/vision.py`. Use-os
 como exemplo.
@@ -144,7 +143,7 @@ seguinte pode começar antes de ele assentar. No SITL, um quadrado de 5 m fica a
 desenhado.
 
 ### Memória de proa e de alvo
-A fachada guarda a última **proa pedida** e o último **alvo enviado**. `heading()` e
+A fachada guarda a última proa pedida e o último alvo enviado. `heading()` e
 `start_point()` devolvem esses valores enquanto o drone estiver perto deles (15° e 2 m na
 horizontal, 1,5 m na altura); longe disso, devolvem a leitura atual. É assim que a sobra de um
 giro ou de uma chegada não se soma ao movimento seguinte.
