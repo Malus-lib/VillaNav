@@ -4,7 +4,8 @@
 
 VillaNav é um orquestrador de missões autônomas para multirrotores ArduPilot. No computador de
 bordo, ele rege a missão, a visão, as câmeras e os sensores a partir de uma única rotina em
-Python, com preflight validado pelo operador antes de cada decolagem.
+Python, com preflight validado pelo operador antes de cada decolagem. Cada foto sai
+georreferenciada com a posição e a atitude do drone no instante exato da imagem.
 
 **O ArduPilot voa, o VillaNav rege.** Estenda com seus próprios blocos, sem a dificuldade de
 alterar o núcleo. O nome homenageia o compositor e maestro Heitor Villa-Lobos.
@@ -109,6 +110,28 @@ de partida. Abra o código, experimente no simulador e faça o VillaNav voar do 
   pessoas.
 
 **Plugins e modelos são código com acesso ao sistema.**
+
+## Fotos georreferenciadas
+Toda foto do VillaNav, numa rotina (`capturar_foto`, `levantamento`) ou no modo captura, sai com a
+posição e a atitude do drone no instante em que a imagem foi feita. O VillaNav alinha o relógio do
+computador de bordo ao da Pixhawk, interpola a posição e a atitude entre duas leituras e desconta
+o atraso da câmera (`camera.atraso_s` no perfil). Cada foto recebe:
+- latitude, longitude, altitude e direção no EXIF do JPEG;
+- uma linha no `geo.txt`, no formato do OpenDroneMap;
+- uma linha em `fotos.jsonl`, com rolagem, arfagem e guinada.
+
+Até o momento, o formato de saída é o do OpenDroneMap: a pasta das fotos já é um projeto dele, com
+o `geo.txt` na raiz. Outros programas de fotogrametria costumam ler as coordenadas do EXIF, mas nenhum foi testado. A
+importação no OpenDroneMap ainda não foi testada.
+
+Numa rotina, as fotos ficam em `runs/<data>_<nome>/fotos/`. Para mapear uma área com a missão
+voada pela estação de solo, use o modo captura ([docs/modo_captura.md](docs/modo_captura.md)).
+Nele, o VillaNav avisa a estação de solo com mensagens de texto começadas por `VN`, que chegam ao
+QGroundControl ou ao Mission Planner pela própria Pixhawk, sem instalar nada neles:
+`VN captura pronta`, `VN fotos pedidas 120 salvas 120`, `VN ERRO: ...`. Só o modo captura envia
+essas mensagens; quando o VillaNav controla o voo, não envia nenhuma. Conferido no simulador, por
+uma conexão de estação de solo; a exibição no QGroundControl e no Mission Planner ainda não foi
+vista.
 
 ## O que foi testado
 > **Somente em simulação (ArduPilot SITL), com um quadricóptero simulado. Nada foi testado em

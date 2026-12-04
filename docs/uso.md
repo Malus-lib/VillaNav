@@ -137,6 +137,19 @@ vale é o tempo medido com o seu modelo (`--modelo`) contra o que a sua missão 
 O mapeamento não entra nas classes: depende da câmera e da gravação das fotos, não da visão. Como
 conferir: `modo_captura.md`, "A placa e a câmera dão conta".
 
+## Fotos georreferenciadas
+`drone.capturar_foto()` fotografa na resolução total da câmera e devolve o caminho da foto;
+`drone.levantamento(...)` cobre uma área parando para fotografar. Cada foto recebe a posição e a
+atitude do drone no instante da imagem, interpoladas a partir da telemetria com o relógio do
+computador de bordo alinhado ao da Pixhawk:
+- no EXIF do JPEG: latitude, longitude, altitude (estimada, acima do nível do mar) e direção;
+- em `geo.txt`: uma linha por foto no formato do OpenDroneMap (`imagem lon lat alt yaw pitch roll`);
+- em `fotos.jsonl`: a mesma informação, mais a altura acima do ponto de decolagem.
+
+As fotos ficam em `runs/<data>_<nome>/fotos/`. Informe em `camera.atraso_s` o atraso da sua câmera.
+O modo captura grava no mesmo formato (`modo_captura.md`). Até o momento, o formato de saída é o
+do OpenDroneMap; a importação nele ainda não foi testada.
+
 ## Centralizar no alvo
 `drone.centralizar(alvo, velocidade_max_ms=0.4, ganho=2.0, tolerancia=0.08)`, com a câmera para
 baixo. O erro vai de 0 (alvo no meio) a 1 (alvo na borda); a velocidade é

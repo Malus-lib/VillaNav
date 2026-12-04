@@ -22,9 +22,14 @@ camera: {fonte: 0, hfov_graus: 62, atraso_s: 0.0}   # 0 = camera USB (nunca test
 
 ## Rodar
     villanav captura --perfil perfil.yaml [--saida pasta]
-Mensagens na estação de solo: `VN captura pronta` (repetida a cada 30 s em solo; espere por ela
-antes de decolar), `VN ERRO:
-...` na hora, e `VN fotos pedidas N salvas M` a cada 30 s armado e ao desarmar. **Silêncio
+O VillaNav avisa a estação de solo com mensagens de texto do MAVLink (STATUSTEXT) começadas por
+`VN`. Elas vão pela porta do computador de bordo, a Pixhawk as repassa ao rádio de telemetria e
+chegam ao QGroundControl ou ao Mission Planner sem instalar nada neles. Cada mensagem tem até 50
+caracteres, sem acentos. Conferido no simulador, por uma conexão de estação de solo; a exibição no
+QGroundControl e no Mission Planner ainda não foi vista. Só este modo envia mensagens de texto.
+
+Mensagens: `VN captura pronta` (repetida a cada 30 s em solo; espere por ela antes de decolar),
+`VN ERRO: ...` na hora, e `VN fotos pedidas N salvas M` a cada 30 s armado e ao desarmar. **Silêncio
 também indica problema.**
 
 O andamento também fica em `runs/capture.json` (situação, fotos pedidas e salvas, pasta, últimos
@@ -81,8 +86,8 @@ conferidos como unidade temporária contra o SITL; nunca no boot de uma placa.)
       geo.txt        EPSG:4326, depois: imagem lon lat alt yaw pitch roll
       images/        JPEG com GPS no EXIF
       fotos.jsonl    mesma informação, uma foto por linha
-Para o ODM, a pasta é o projeto (o `geo.txt` fica na raiz). **A importação no ODM ainda NÃO foi
-testada.**
+Até o momento, o formato de saída é o do OpenDroneMap (ODM): a pasta é um projeto dele, com o
+`geo.txt` na raiz. **A importação no ODM ainda NÃO foi testada.**
 
 A altitude é a do `GLOBAL_POSITION_INT` (AMSL estimada). Informe em `atraso_s` o atraso da sua
 câmera; o atraso do enlace não é compensado.
