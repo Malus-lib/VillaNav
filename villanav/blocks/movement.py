@@ -84,7 +84,8 @@ def _displacement(p):
 
 @register
 class Move(Block):
-    """Anda a partir da posicao atual, em relacao a frente do drone, sem virar o nariz."""
+    """Anda em relacao a frente do drone, sem virar o nariz, a partir do alvo do movimento
+    anterior (se o drone estiver perto dele) ou da posicao atual."""
     name = "mover"
     Params = MoveParams
     requires = frozenset({"position"})
@@ -96,13 +97,13 @@ class Move(Block):
 
     def run(self, p, ctx):
         forward, right, up = _displacement(p)
-        t = ctx.vehicle.telemetry()
+        start = ctx.vehicle.start_point()
         heading = ctx.vehicle.heading()
-        if t.lat is None or heading is None:
+        if start is None or heading is None:
             raise BlockError("sem posicao ou proa")
         north, east = geo.body_to_north_east(forward, right, heading)
-        lat, lon = geo.offset_latlon(t.lat, t.lon, north, east)
-        _goto_and_wait(ctx, lat, lon, t.alt_rel + up,
+        lat, lon = geo.offset_latlon(start[0], start[1], north, east)
+        _goto_and_wait(ctx, lat, lon, start[2] + up,
                        p.velocidade_ms or ctx.vehicle.limits.velocidade_max_ms)
 
 

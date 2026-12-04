@@ -48,7 +48,10 @@ A direção está no nome e os valores são **sempre positivos**:
 | `drone.girar(direita_graus=90)` / `girar(esquerda_graus=90)` | gira o nariz (até 180) |
 | `drone.ir_para_gps(lat, lon, altura_m=5)` | vai a uma coordenada |
 
-- "Frente" é a frente da Pixhawk. Cada `mover` parte de onde o drone está.
+- "Frente" é a frente da Pixhawk. Cada `mover` parte do ponto em que o anterior deveria ter
+  terminado, e não de onde o drone parou: a sobra de um movimento não passa para o seguinte. Se o
+  drone estiver a mais de 2 m desse ponto (ou 1,5 m em altura), ou depois de `decolar`,
+  `centralizar` ou `pairar`, o `mover` parte de onde o drone está.
 - **O nariz só muda com `girar`** (e no `rtl`, que segue o ajuste do ArduPilot).
 - Os giros contam a partir do **rumo pedido**, não do lido: quatro giros de 90° voltam ao rumo
   inicial. Se algo mudar o rumo em mais de 15°, vale o rumo atual.
@@ -95,7 +98,7 @@ chegada:                # no perfil; estes são os padrões
 - Tempo para chegar = `tempo_base_s + fator_tempo × distância ÷ velocidade`. Passou disso, vale o
   `em_falha` da rotina. A `duracao_max_s` da rotina continua valendo por cima.
 - Tolerância apertada demais pode nunca ser atingida (ruído do GPS, vento); frouxa demais faz a
-  rotina seguir antes da hora. Como cada `mover` parte de onde o drone está, o erro se acumula.
+  rotina seguir antes da hora.
 - A precisão real é a do seu GPS: um GPS comum erra metros.
 - Se o VillaNav cair no meio do movimento, o ArduPilot leva o drone até o último ponto enviado.
 

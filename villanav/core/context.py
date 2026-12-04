@@ -14,6 +14,10 @@ from villanav.safety.profile import DEFAULT_ARRIVAL, DEFAULT_RTL_TIMEOUT_S
 # ate esta diferenca, a proa lida ainda esta assentando na pedida; acima dela, algo mudou o
 # rumo por fora e vale a lida
 HEADING_KEEP_DEG = 15.0
+# o mesmo para a posicao: perto do ultimo alvo, o proximo movimento parte dele (a sobra da
+# chegada nao se soma); longe, algo tirou o drone do lugar e vale a posicao lida
+TARGET_KEEP_M = 2.0
+TARGET_KEEP_ALT_M = 1.5
 
 
 class VehicleFacade:
@@ -30,6 +34,7 @@ class VehicleFacade:
         self.airborne_since = None
         self.pre_arm = None             # gancho do executor: rele tudo antes de armar
         self._asked_heading = None      # proa pedida pelo ultimo giro ou movimento
+        self._last_target = None        # (lat, lon, alt) do ultimo goto
 
     def telemetry(self):
         return self._adapter.telemetry()
@@ -95,6 +100,7 @@ class VehicleFacade:
         self._call(self._adapter.arm)
         self.airborne_since = time.monotonic()
         self._asked_heading = None
+        self._last_target = None
         self._call(self._adapter.takeoff, alt_m)
 
     def heading(self):
@@ -109,6 +115,19 @@ class VehicleFacade:
             return actual
         return asked
 
+    def start_point(self):
+        """(lat, lon, alt) de onde um movimento relativo parte: o ultimo alvo, enquanto o drone
+        estiver perto dele, ou a posicao lida. None sem telemetria."""
+        t = self.telemetry()
+        if t.lat is None or t.alt_rel is None:
+            return None
+        target = self._last_target
+        if target is not None \
+                and geo.distance_m(t.lat, t.lon, target[0], target[1]) <= TARGET_KEEP_M \
+                and abs(t.alt_rel - target[2]) <= TARGET_KEEP_ALT_M:
+            return target
+        return (t.lat, t.lon, t.alt_rel)
+
     def goto(self, lat, lon, alt_m):
         """Vai ao ponto mantendo o nariz onde esta; so set_yaw (girar) muda a proa."""
         self.check_target(lat, lon, alt_m)
@@ -117,6 +136,7 @@ class VehicleFacade:
             raise BlockError("sem proa")
         self._call(self._adapter.goto_global, lat, lon, alt_m, heading)
         self._asked_heading = heading
+        self._last_target = (lat, lon, alt_m)
 
     def velocity(self, forward=0.0, right=0.0, down=0.0, yaw_rate_deg=0.0):
         """Velocidade no referencial do drone; reenviar a cada menos de 1 s."""
@@ -137,6 +157,7 @@ class VehicleFacade:
                 and north * v_north + east * v_east > 0:
             raise LimitExceeded("no limite de distancia da rotina")
         self._call(self._adapter.velocity_body, forward, right, down, yaw_rate_deg)
+        self._last_target = None            # andou por velocidade: o alvo antigo nao vale
         if yaw_rate_deg:
             self._asked_heading = None
 
@@ -153,14 +174,15 @@ class VehicleFacade:
             self._asked_heading = (actual + (degrees if clockwise else -degrees)) % 360
 
     def hold(self):
+        self._last_target = None
         self._call(self._adapter.hold)
 
     def land(self):
-        self._asked_heading = None
+        self._asked_heading = self._last_target = None
         self._call(self._adapter.land)
 
     def rtl(self):
-        self._asked_heading = None
+        self._asked_heading = self._last_target = None
         self._call(self._adapter.rtl)
 
     def recent_statustext(self, seconds=3.0):

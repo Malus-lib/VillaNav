@@ -11,12 +11,6 @@ alterar o núcleo. O nome homenageia o compositor e maestro Heitor Villa-Lobos.
 
 > **Testado somente em simulação (ArduPilot SITL).** Nada foi testado em hardware ainda.
 
-<p align="center">
-  <img src="docs/img/voo_qgc.gif" width="720"
-       alt="O drone voando rotinas/quadrado.py no simulador, visto no QGroundControl">
-  <br><sub>rotinas/quadrado.py no ArduPilot SITL, visto no QGroundControl</sub>
-</p>
-
 ## O que você encontra ao baixar
 Depois do `git clone` no computador de bordo:
 
@@ -79,7 +73,7 @@ confirma cada grupo com uma tecla, sem digitar números. Durante o voo, `Ctrl+C`
   </tr>
   <tr>
     <td><sub>A interface de terminal (TUI) durante um voo do quadrado no simulador</sub></td>
-    <td><sub>O voo do GIF: trajeto pela telemetria gravada e o quadrado pedido</sub></td>
+    <td><sub>rotinas/quadrado.py no simulador: trajeto pela telemetria gravada e o quadrado pedido</sub></td>
   </tr>
 </table>
 

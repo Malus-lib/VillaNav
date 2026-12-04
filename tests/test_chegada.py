@@ -39,6 +39,10 @@ class Vehicle:
     def heading(self):
         return 0.0
 
+    def start_point(self):
+        t = self.telemetry()
+        return (t.lat, t.lon, t.alt_rel)
+
     def set_speed(self, speed):
         pass
 
