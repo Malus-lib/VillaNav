@@ -14,7 +14,7 @@ pasta de plugins; o núcleo do VillaNav não muda. Visão geral de todos os tipo
 ## O mínimo
 ```python
 from dataclasses import dataclass
-from villanav.blocks.base import Block, register
+from villanav.blocks.base import Block, BlockError, register
 
 @dataclass
 class SubirParams:
@@ -28,6 +28,8 @@ class Subir(Block):
 
     def run(self, p, ctx):
         t = ctx.vehicle.telemetry()
+        if t.lat is None or t.alt_rel is None:
+            raise BlockError("sem posicao")       # a rotina falha e vale o em_falha
         alvo = t.alt_rel + p.metros
         ctx.vehicle.goto(t.lat, t.lon, alvo)        # os limites da rotina são conferidos aqui
         ctx.wait_for(lambda t: abs(t.alt_rel - alvo) < 0.5, 25, "subir")

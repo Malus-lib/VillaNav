@@ -37,7 +37,9 @@ Leituras: `drone.altura_m`, `drone.posicao` (norte, leste), `drone.distancia_m`,
 Um bloco que não consegue cumprir o pedido (parâmetro inválido, limite da rotina, tempo esgotado)
 levanta `BlockError`. Sem tratamento, a rotina termina e vale o `em_falha`. Para seguir por outro
 caminho, use `try`/`except BlockError` (`from villanav.blocks.base import BlockError`); o tempo
-limite do bloco e a vigilância continuam valendo. Detalhes: `como_funciona.md`.
+limite do bloco e a vigilância continuam valendo. **Depois de um tempo esgotado no `mover` ou no
+`ir_para_gps`, o alvo já foi enviado e continua ativo:** o drone segue para ele até o próximo
+comando. Detalhes: `como_funciona.md`.
 
 Importar uma rotina **executa o código dela**: só use arquivos em que confia e não ponha ações
 fora de `executar`.

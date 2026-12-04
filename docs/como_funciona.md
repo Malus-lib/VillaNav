@@ -50,6 +50,15 @@ terminal (villanav run ou tui)            processo da missão (continua se o ter
 
 O terminal só mostra e repassa o Ctrl+C. Fechar o terminal não encerra a missão.
 
+## O outro caminho: o modo captura
+`villanav captura` (`villanav/capture/mode.py`) é um programa à parte, para mapeamento. A missão
+é voada em AUTO pela Pixhawk; o VillaNav se apresenta como uma câmera MAVLink e fotografa a cada
+pedido de disparo da missão. **Não envia comando de voo, modo, armamento nem parâmetro**, não usa
+rotina nem blocos e avisa a estação de solo por mensagens de texto, o que só acontece neste modo.
+As fotos são georreferenciadas por `villanav/capture/recorder.py`, o mesmo código do bloco
+`capturar_foto`. Captura e missão nunca usam a porta da Pixhawk ao mesmo tempo
+(`villanav/core/port.py`). Uso: `modo_captura.md`.
+
 ## Quem pode comandar o quê
 - **A rotina** só tem o objeto `drone`: os blocos registrados e algumas leituras.
 - **Um bloco** recebe `ctx`. Com `ctx.vehicle` ele pede movimentos; a fachada confere altura
@@ -78,9 +87,15 @@ total ao computador de bordo.
 movimento no adaptador. A próxima chamada a `ctx.check`, `ctx.sleep` ou `ctx.wait_for` levanta
 `Aborted`, que deriva de `BaseException` para que um `except Exception` não a engula.
 
-**A rotina pode tratar `BlockError`** com `try`/`except` e seguir. Um alvo recusado por limite,
-por exemplo, não foi enviado: o drone continua onde estava. O prazo do bloco, a vigilância e a
-`duracao_max_s` continuam valendo. Nunca capture `BaseException` nem `Aborted`.
+**A rotina pode tratar `BlockError`** com `try`/`except` e seguir. O que o drone faz depois
+depende de onde o erro aconteceu:
+- **limite da rotina ou parâmetro inválido:** o comando não foi enviado; o drone continua com o
+  que fazia antes;
+- **tempo esgotado esperando a chegada** (`mover`, `ir_para_gps`, `levantamento`): o alvo **já
+  foi enviado e continua ativo** no ArduPilot. O drone segue para ele até o próximo comando.
+
+O prazo do bloco, a vigilância e a `duracao_max_s` continuam valendo. Nunca capture
+`BaseException` nem `Aborted`.
 
 ## O prazo de cada bloco
 Cada bloco declara um tempo limite (`timeout_s` ou `timeout(p)`). Passou dele, o supervisor
@@ -130,6 +145,8 @@ uma função interna (nome começado por `_`), precisa ser testado de novo a cad
 - Testes da TUI precisam do extra `tui`.
 - Testes marcados `sitl` sobem o ArduPilot SITL sozinhos e levam minutos. Eles procuram o
   ArduPilot em `~/src/ardupilot`; outra pasta: variável `ARDUPILOT`. Para rodar duas suítes ao
-  mesmo tempo, use `VILLANAV_SITL_INSTANCE=1` na segunda (outras portas).
+  mesmo tempo, use `VILLANAV_SITL_INSTANCE=1` na segunda (outras portas);
+  `tests/test_check_sitl.py` usa `profiles/vehicles/sitl_quad.yaml`, que aponta para a
+  instância 0: rode-o só nela.
 - `tests/test_guia_plugins.py` executa cada exemplo de `plugins.md`; um exemplo novo lá precisa
   da marca `<!-- teste: nome -->`.
