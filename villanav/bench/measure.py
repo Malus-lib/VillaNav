@@ -127,9 +127,10 @@ REALTIME_MAX_MS = 100.0
 
 
 def classify(opencv, inference):
-    """A (so movimento), B (+ visao classica), C (+ neural lenta), D (+ quase tempo real)."""
+    """A (+ neural quase em tempo real), B (+ neural lenta), C (+ visao classica), D (so
+    movimento). A e a melhor."""
     if not opencv or opencv["aruco_640x480"]["p95_ms"] > ARUCO_MAX_MS:
-        return "A"
+        return "D"
     if not inference or inference["p95_ms"] > SLOW_MAX_MS:
-        return "B"
-    return "D" if inference["p95_ms"] <= REALTIME_MAX_MS else "C"
+        return "C"
+    return "A" if inference["p95_ms"] <= REALTIME_MAX_MS else "B"

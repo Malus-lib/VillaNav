@@ -42,6 +42,33 @@ registro do serviço; não há aviso na estação de solo, porque para isso seri
 O serviço de exemplo tenta de novo a cada 5 s e começa quando o voo acaba. O voo só é reconhecido
 na mesma pasta de projeto.
 
+## A placa e a câmera dão conta
+No mapeamento quem voa é o ArduPilot, em AUTO, na velocidade da missão. A cada disparo, o VillaNav
+lê a câmera na resolução total, espera a posição daquele instante, grava o JPEG e escreve o EXIF.
+Esse ciclo precisa caber no intervalo entre dois disparos:
+
+    intervalo entre fotos (s) = distância entre fotos (m) ÷ velocidade da missão (m/s)
+
+Por exemplo, fotos a cada 10 m a 5 m/s dão 2 s por foto. O `villanav bench` não mede esse ciclo: a
+câmera dele é lida em 640 px de largura, sem gravar.
+
+Os disparos não são descartados. Se a placa for mais lenta que o intervalo, eles entram numa fila e
+as fotos saem atrasadas: a posição gravada é a do instante em que a foto foi tirada, mas o
+espaçamento fica irregular e a sobreposição pode faltar.
+
+Para conferir antes de depender, sem voar: rode o ArduPilot SITL num computador e o `villanav
+captura` na placa, com a câmera de verdade, como em `teste_raspberry.md`. Planeje na estação de solo
+um levantamento com a velocidade e a distância entre fotos reais e voe-o em AUTO no simulador.
+Depois:
+- `VN fotos pedidas N salvas M`: N e M devem ser iguais;
+- em `fotos.jsonl`, o campo `t` de fotos seguidas deve variar perto do intervalo calculado. Fotos
+  saindo depois do fim do levantamento indicam fila;
+- espaço em disco: número de fotos × tamanho de uma foto, com folga.
+
+Se não couber, aumente a distância entre fotos ou diminua a velocidade da missão. O perfil não
+escolhe a resolução: a câmera USB usa a padrão do dispositivo; para outra, use uma câmera por plugin
+(`plugins.md`).
+
 ## Iniciar sozinho no boot (você instala; o VillaNav não mexe no sistema)
 Arquivo de exemplo: `docs/villanav-captura.service`.
 

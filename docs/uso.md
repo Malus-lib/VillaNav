@@ -122,15 +122,20 @@ cores:                              # faixas [[h, s, v] mínimo, [h, s, v] máxi
 `h` (matiz) vai de 0 a 179; `s` (saturação) e `v` (brilho), de 0 a 255. Teste no chão antes.
 
 ## Classes do `bench`
-| Classe | Significa | Critério (95% das medidas) |
+A é a melhor.
+
+| Classe | A placa dá conta de | Critério (95% das medidas) |
 |---|---|---|
-| A | só movimento | sem OpenCV, ou ArUco em 640×480 acima de 100 ms |
-| B | + visão clássica | ArUco até 100 ms (cerca de 10 imagens por segundo) |
-| C | + detecção neural lenta | modelo até 1000 ms (cerca de 1 imagem por segundo) |
-| D | + detecção quase em tempo real | modelo até 100 ms |
+| A | movimento, visão clássica e detecção neural quase em tempo real | modelo até 100 ms |
+| B | movimento, visão clássica e detecção neural lenta | modelo até 1000 ms (cerca de 1 imagem por segundo) |
+| C | movimento e visão clássica (ArUco, cor) | ArUco em 640×480 até 100 ms (cerca de 10 imagens por segundo) |
+| D | só movimento | sem OpenCV, ou ArUco acima de 100 ms |
 
 São **indicativas**: números redondos escolhidos para orientar, nunca conferidos numa placa. O que
 vale é o tempo medido com o seu modelo (`--modelo`) contra o que a sua missão precisa.
+
+O mapeamento não entra nas classes: depende da câmera e da gravação das fotos, não da visão. Como
+conferir: `modo_captura.md`, "A placa e a câmera dão conta".
 
 ## Centralizar no alvo
 `drone.centralizar(alvo, velocidade_max_ms=0.4, ganho=2.0, tolerancia=0.08)`, com a câmera para

@@ -171,9 +171,30 @@ Cada drone tem um perfil em YAML (porta, limites, bateria, GPS): copie
 | `villanav run --simular` | ensaio sem drone |
 | `villanav acompanhar` | reconecta ao andamento da missão |
 | `villanav captura` | fotografa durante uma missão AUTO feita na estação de solo |
-| `villanav bench` | mede o computador de bordo |
+| `villanav bench` | mede o que o computador de bordo aguenta (visão, modelo, câmera) e sugere aceleração |
 | `villanav list` | lista os blocos |
 | `villanav tui [PASTA]` | interface de terminal, para usar por SSH (extra `tui`) |
+
+## Benchmark do computador de bordo
+Antes de planejar uma missão com visão, `villanav bench` mostra o que a placa aguenta. Ele
+identifica a placa e os aceleradores (NPU, GPU), mede CPU, ArUco, inferência de um modelo, câmera,
+escrita em disco e a perda de desempenho com a placa quente. No fim, dá uma classe e sugere como
+acelerar:
+
+| Classe | A placa dá conta de |
+|---|---|
+| A | movimento, visão clássica e detecção neural quase em tempo real (cerca de 10 imagens por segundo) |
+| B | movimento, visão clássica e detecção neural lenta (cerca de 1 imagem por segundo) |
+| C | movimento e visão clássica (ArUco, cor) |
+| D | só movimento |
+
+```bash
+villanav bench --modelo modelos/seu_modelo.onnx --camera 0
+```
+O relatório fica em `profiles/boards/`. As classes são indicativas: o que vale é o tempo medido com
+o seu modelo contra o que a sua missão precisa. O mapeamento não entra nas classes; como conferir se
+a placa e a câmera dão conta: [docs/modo_captura.md](docs/modo_captura.md). O benchmark não prova
+que a placa é segura para voar.
 
 ## Interface de terminal (TUI)
 `villanav tui` mostra os mesmos passos em telas de 80 x 24: não é um segundo caminho para voar.

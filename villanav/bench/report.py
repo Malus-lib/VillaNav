@@ -9,8 +9,9 @@ import time
 
 from villanav.bench import detect, measure
 
-CLASSES = {"A": "so movimento", "B": "movimento + visao classica",
-           "C": "+ deteccao neural lenta", "D": "+ deteccao quase em tempo real"}
+CLASSES = {"A": "movimento, visao classica e deteccao neural quase em tempo real",
+           "B": "movimento, visao classica e deteccao neural lenta",
+           "C": "movimento e visao classica", "D": "so movimento"}
 
 
 def run_bench(model=None, camera=None, stress_s=60.0, seconds=2.0, workdir="."):
@@ -55,7 +56,7 @@ def render(r):
         lines.append(f"Apos {t['seconds']:g} s de carga: queda de {t['drop_pct']}%, "
                      f"temperatura maxima {t['temp_max_c']} C")
     provisional = " — INDICATIVA (modelo sintetico)" if inference and inference["synthetic"] \
-        and r["class"] in "CD" else ""
+        and r["class"] in "AB" else ""
     lines.append(f"\nClasse {r['class']}: {CLASSES[r['class']]}{provisional}")
     lines += [f"  sugestao: {s}" for s in r["suggestions"]]
     lines.append("Limiares nao calibrados. O benchmark nao prova que a placa e segura para voar.")

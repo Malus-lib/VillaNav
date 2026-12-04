@@ -46,8 +46,8 @@ def test_aceleradores_falsos(tmp_path, files, expected):
 
 
 @pytest.mark.parametrize("aruco,inference,letter", [
-    (None, None, "A"), (500, None, "A"), (5, None, "B"), (5, 5000, "B"), (5, 400, "C"),
-    (5, 30, "D"),
+    (None, None, "D"), (500, None, "D"), (5, None, "C"), (5, 5000, "C"), (5, 400, "B"),
+    (5, 30, "A"),
 ])
 def test_classificacao(aruco, inference, letter):
     opencv = None if aruco is None else {"aruco_640x480": {"p95_ms": aruco}}
