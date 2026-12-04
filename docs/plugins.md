@@ -3,7 +3,10 @@
 Comece por aqui. Tudo abaixo se faz **sem alterar o núcleo do VillaNav**. Cada exemplo deste
 guia é executado por `tests/test_guia_plugins.py`, com peças falsas no lugar do hardware.
 
-**Atenção:** plugin é código Python com acesso total ao computador. Só use o que você confia.
+**Atenção:** plugin é código Python com acesso total ao computador de bordo. Só use o que você confia.
+
+Como o VillaNav funciona por dentro (processo da missão, supervisor, limites, o que acontece
+quando um bloco falha): `como_funciona.md`.
 
 ## O que você quer fazer?
 | Quero | Faça | Detalhe |
@@ -83,7 +86,8 @@ class Avisar(Block):
     def run(self, p, ctx):
         ctx.log.event(f"aviso: {p.texto}")
 ```
-O contrato completo e como comandar o veículo: `como_criar_um_bloco.md`.
+O contrato completo, como comandar o veículo e como os blocos de movimento funcionam por
+dentro: `como_criar_um_bloco.md`.
 
 ## Uma câmera
 <!-- teste: camera -->

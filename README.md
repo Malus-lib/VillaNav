@@ -19,7 +19,7 @@ villanav/
 ├── rotinas/              rotinas de exemplo: comece por quadrado.py
 ├── profiles/vehicles/    perfis de veículo (YAML): copie exemplo.yaml para o seu drone
 ├── plugins/exemplos/     blocos, câmeras, drivers de relé e servo e adaptadores de modelo
-├── docs/                 manuais: uso, segurança, plugins, TUI, modo captura, instalação
+├── docs/                 manuais: uso, segurança, como funciona, plugins, TUI, captura, instalação
 ├── villanav/             o programa
 │   ├── blocks/           os blocos da rotina: decolar, mover, girar, procurar, capturar_foto...
 │   ├── flight/           comunicação com a Pixhawk por MAVLink (pymavlink)
@@ -170,7 +170,9 @@ Detalhes em [docs/tui.md](docs/tui.md).
 
 ## Adaptar e construir
 Blocos, câmeras, sensores, modelos e drivers entram por plugin, sem alterar o núcleo:
-[docs/plugins.md](docs/plugins.md). Modelos de visão treinados por outras pessoas:
+[docs/plugins.md](docs/plugins.md). Como as peças funcionam por dentro, para mudar um bloco ou
+escrever o seu: [docs/como_funciona.md](docs/como_funciona.md) e
+[docs/como_criar_um_bloco.md](docs/como_criar_um_bloco.md). Modelos de visão treinados por outras pessoas:
 [docs/modelos_proprios.md](docs/modelos_proprios.md). **Plugins e modelos são código com acesso ao
 sistema: use só o que você confia.**
 

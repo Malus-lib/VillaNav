@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
 """Blocos de movimento: decolar, mover, ir_para_gps, girar, esperar, pairar,
-pousar, rtl. Servem tambem de exemplo para quem for criar blocos."""
+pousar, rtl. Servem tambem de exemplo para quem for criar blocos.
+
+Os movimentos por posicao enviam UM alvo e esperam a 'chegada' do perfil; quem acelera, freia e
+segura o ponto e o ArduPilot. Resumo de cada bloco: docs/como_criar_um_bloco.md.
+"""
 
 import math
 from dataclasses import dataclass
@@ -11,6 +15,7 @@ from villanav.blocks.base import Block, BlockError, NoParams, register
 from villanav.flight.pymavlink_adapter import LANDED_ON_GROUND
 
 def _goto_and_wait(ctx, lat, lon, alt_m, speed_ms):
+    """Envia um alvo e espera a 'chegada' do perfil (ctx.arrival). Interna: pode mudar."""
     vehicle = ctx.vehicle
     vehicle.set_speed(speed_ms)
     t = vehicle.telemetry()
@@ -38,6 +43,7 @@ class TakeoffParams:
 
 @register
 class Takeoff(Block):
+    """Arma (uma vez por execucao) e sobe ate a altura pedida, menos 0,4 m ou 8 %."""
     name = "decolar"
     Params = TakeoffParams
 
@@ -117,6 +123,7 @@ class GotoGpsParams:
 
 @register
 class GotoGps(Block):
+    """Vai a uma coordenada, sem virar o nariz; altura acima do ponto de decolagem."""
     name = "ir_para_gps"
     Params = GotoGpsParams
     requires = frozenset({"position"})
@@ -163,6 +170,7 @@ class WaitParams:
 
 @register
 class Wait(Block):
+    """Espera sem enviar nada; o ultimo alvo continua valendo no ArduPilot."""
     name = "esperar"
     Params = WaitParams
 
@@ -177,6 +185,7 @@ class Wait(Block):
 
 @register
 class Hold(Block):
+    """Para no lugar (velocidade zero); o proximo 'mover' parte de onde o drone esta."""
     name = "pairar"
     Params = NoParams
 
@@ -192,6 +201,7 @@ def _wait_landed(ctx, timeout, what):
 
 @register
 class Land(Block):
+    """LAND e espera desarmar no chao."""
     name = "pousar"
     timeout_s = 150.0
 
@@ -202,6 +212,7 @@ class Land(Block):
 
 @register
 class Rtl(Block):
+    """RTL e espera desarmar no chao, ate 'rtl.tempo_limite_s' do perfil."""
     name = "rtl"
     timeout_s = 240.0
 

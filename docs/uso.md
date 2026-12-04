@@ -34,6 +34,11 @@ def executar(drone):
 Leituras: `drone.altura_m`, `drone.posicao` (norte, leste), `drone.distancia_m`,
 `drone.rumo_graus`, `drone.bateria_v`; `drone.registrar("texto")`.
 
+Um bloco que não consegue cumprir o pedido (parâmetro inválido, limite da rotina, tempo esgotado)
+levanta `BlockError`. Sem tratamento, a rotina termina e vale o `em_falha`. Para seguir por outro
+caminho, use `try`/`except BlockError` (`from villanav.blocks.base import BlockError`); o tempo
+limite do bloco e a vigilância continuam valendo. Detalhes: `como_funciona.md`.
+
 Importar uma rotina **executa o código dela**: só use arquivos em que confia e não ponha ações
 fora de `executar`.
 
@@ -95,6 +100,8 @@ chegada:                # no perfil; estes são os padrões
   tempo_base_s: 20      # folga fixa para acelerar, frear e assentar
   fator_tempo: 2.5      # multiplica o tempo ideal (distância ÷ velocidade, até 2 m/s)
 ```
+- A `chegada` vale para o voo inteiro. Outra tolerância num movimento pede um bloco seu
+  (`como_criar_um_bloco.md`, "Outra tolerância de chegada").
 - Tempo para chegar = `tempo_base_s + fator_tempo × distância ÷ velocidade`. Passou disso, vale o
   `em_falha` da rotina. A `duracao_max_s` da rotina continua valendo por cima.
 - Tolerância apertada demais pode nunca ser atingida (ruído do GPS, vento); frouxa demais faz a
