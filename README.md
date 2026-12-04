@@ -1,9 +1,57 @@
 # VillaNav
 
-Caixa de ferramentas de missões no terminal para multirrotores com **ArduPilot**: você escreve
-rotinas curtas em Python, feitas de blocos, e as roda no computador de bordo (Linux) ligado à
-Pixhawk. O nome é uma homenagem a Heitor Villa-Lobos.
+**Orquestrador de missões autônomas para multirrotores ArduPilot.**
 
+VillaNav é um orquestrador de missões autônomas para multirrotores ArduPilot. No computador de
+bordo, ele rege a missão, a visão, as câmeras e os sensores a partir de uma única rotina em
+Python, com preflight validado pelo operador antes de cada decolagem.
+
+**O ArduPilot voa, o VillaNav rege.** Estenda com seus próprios blocos, sem a dificuldade de
+alterar o núcleo. O nome homenageia o compositor e maestro Heitor Villa-Lobos.
+
+> **Testado somente em simulação (ArduPilot SITL).** Nada foi testado em hardware ainda.
+
+<p align="center">
+  <img src="docs/img/voo_qgc.gif" width="720"
+       alt="O drone voando rotinas/quadrado.py no simulador, visto no QGroundControl">
+  <br><sub>rotinas/quadrado.py no ArduPilot SITL, visto no QGroundControl</sub>
+</p>
+
+## O que você encontra ao baixar
+Depois do `git clone` no computador de bordo:
+
+```text
+villanav/
+├── rotinas/              rotinas de exemplo: comece por quadrado.py
+├── profiles/vehicles/    perfis de veículo (YAML): copie exemplo.yaml para o seu drone
+├── plugins/exemplos/     blocos, câmeras, drivers de relé e servo e adaptadores de modelo
+├── docs/                 manuais: uso, segurança, plugins, TUI, modo captura, instalação
+├── villanav/             o programa
+│   ├── blocks/           os blocos da rotina: decolar, mover, girar, procurar, capturar_foto...
+│   ├── flight/           comunicação com a Pixhawk por MAVLink (pymavlink)
+│   ├── safety/           perfil, preflight, confirmação do operador e vigilância em voo
+│   ├── core/             execução da missão, acompanhamento, Ctrl+C e registro do voo
+│   ├── vision/           detectores, marcadores ArUco e cores
+│   ├── camera/           câmeras: arquivo, USB e as registradas por plugin
+│   ├── capture/          modo captura, para mapeamento
+│   ├── geo/              coordenadas, EXIF das fotos e planejamento de levantamento
+│   ├── gpio/             interface de relé e servo (o driver vem de um plugin)
+│   ├── sensors/          interface de sensores do computador de bordo
+│   ├── timesync/         alinhamento do relógio com o da Pixhawk
+│   ├── bench/            benchmark do computador de bordo
+│   └── tui/              interface de terminal, para usar por SSH
+├── tools/                gerar imagens de teste e baixar modelos públicos
+├── tests/                testes, com e sem o simulador
+├── pyproject.toml        dependências e extras opcionais
+├── LICENSE               AGPL-3.0
+└── CITATION.cff          como citar
+```
+
+Criadas pelo uso, na mesma pasta: `.venv/` (ambiente Python), `runs/` (um registro por voo, com
+eventos, telemetria e fotos), `profiles/boards/` (resultado do `bench`) e `modelos/` (modelos
+de visão baixados).
+
+## Uma rotina
 ```python
 from villanav.core.routine import Limites, Rotina
 
@@ -19,8 +67,21 @@ def executar(drone):
     drone.mover(frente_m=5)
     drone.pousar()
 ```
+Antes de armar, o VillaNav confere o veículo e a rotina e mostra os valores lidos. O operador
+confirma cada grupo com uma tecla, sem digitar números. Durante o voo, `Ctrl+C` manda pousar.
 
-Não é um produto pronto nem resolve uma missão específica: é para construir e aprender.
+<table>
+  <tr>
+    <td width="55%"><img src="docs/img/tui_voo.png"
+        alt="Tela de voo da interface de terminal durante o quadrado"></td>
+    <td width="45%"><img src="docs/img/trajeto_quadrado.png"
+        alt="Trajeto voado comparado ao quadrado pedido"></td>
+  </tr>
+  <tr>
+    <td><sub>A interface de terminal (TUI) durante um voo do quadrado no simulador</sub></td>
+    <td><sub>O voo do GIF: trajeto pela telemetria gravada e o quadrado pedido</sub></td>
+  </tr>
+</table>
 
 ## O que foi testado
 > **Somente em simulação (ArduPilot SITL), com um quadricóptero simulado. Nada foi testado em
@@ -29,12 +90,11 @@ Não é um produto pronto nem resolve uma missão específica: é para construir
 
 ## Antes de voar, leia
 - O VillaNav **não substitui o piloto de segurança** com rádio, os failsafes do ArduPilot nem as
-  regras locais. Missão autônoma exige piloto com o rádio ligado, o drone à vista e pronto para
-  assumir.
+  regras locais. Missão autônoma exige piloto com o rádio ligado e pronto para assumir a qualquer momento.
 - `Ctrl+C` manda o drone pousar (LAND).
 - **Se o terminal fechar ou a conexão SSH cair, a missão continua.**
 - Se o VillaNav cair, o drone pode seguir até o último alvo enviado antes de parar.
-- Para assumir pela estação de solo, **troque o modo**: um "fly to here" em GUIDED não é percebido.
+- Para assumir pela estação de solo, **troque o modo** antes.
 
 Detalhes em [docs/seguranca.md](docs/seguranca.md).
 
@@ -52,6 +112,19 @@ python3 -m venv .venv
 .venv/bin/pip install -e '.[tui]'           # opcional: interface de terminal
 ```
 Outros extras (ONNX, Ultralytics, drivers de exemplo) em [docs/instalacao.md](docs/instalacao.md).
+
+### Liberar espaço no computador de bordo (opcional)
+Depois de instalar, estas partes não são usadas para voar e podem ser apagadas:
+```bash
+rm -rf tests .github docs/img     # testes, automação do GitHub e imagens deste README
+rm -rf .git                       # histórico do projeto
+```
+- Sem a pasta `.git`, o `git pull` deixa de funcionar. Seus arquivos continuam onde estão; para
+  atualizar o VillaNav, baixe-o numa pasta nova e traga para ela as suas rotinas, perfis, plugins
+  e a pasta `runs/`.
+- Mantenha o resto: `villanav/` (o programa, instalado a partir desta pasta), `rotinas/`,
+  `profiles/`, `plugins/`, `tools/`, `docs/` (os manuais e o serviço do modo captura),
+  `pyproject.toml`, `README.md` e `LICENSE`.
 
 ## Começar sem drone
 ```bash
