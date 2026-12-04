@@ -128,7 +128,7 @@ Detalhes em [docs/seguranca.md](docs/seguranca.md).
 
 ## Requisitos
 - ArduCopter numa Pixhawk ou controladora de voo compatível (somente multirrotores; PX4 não é suportado);
-- computador de bordo com Linux, ligado a controladora de voo por serial;
+- computador de bordo com Linux, ligado à controladora de voo por serial;
 - Python 3.10 ou 3.13 (as versões com suporte oficial).
 
 ## Instalação
