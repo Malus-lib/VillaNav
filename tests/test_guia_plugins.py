@@ -126,7 +126,7 @@ def test_pyproject_do_pacote():
 
 
 def test_codigo_do_roteiro_do_raspberry(tmp_path, monkeypatch):
-    """O script e a rotina do roteiro, com os pinos de mentira do gpiozero."""
+    """O script e a rotina do roteiro, com os pinos simulados do gpiozero."""
     gpiozero = pytest.importorskip("gpiozero")
     from gpiozero.pins.mock import MockFactory, MockPWMPin
 

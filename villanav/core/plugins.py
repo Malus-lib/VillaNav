@@ -3,7 +3,7 @@
 """Carrega blocos do usuario: arquivos .py da pasta plugins/ e entry points
 'villanav.blocks'. Nenhuma mudanca no nucleo e necessaria.
 
-ATENCAO: um plugin e codigo Python com acesso total ao sistema. So instale o que confia.
+ATENCAO: um plugin e codigo Python com acesso total ao sistema.
 """
 
 import glob

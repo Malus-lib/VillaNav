@@ -573,8 +573,8 @@ class Training(Output):
             else "(*) nao acha o alvo   ( ) acha o alvo"
         before = [f"Rotina: {os.path.basename(self.routine)}   "
                   f"Perfil: {os.path.basename(self.profile)}",
-                  "~SEM O DRONE: a rotina roda num drone de mentira", "[S] Treinar a rotina",
-                  f"[A] Camera de mentira:  {camera}"]
+                  "~SEM O DRONE: a rotina roda num drone simulado", "[S] Treinar a rotina",
+                  f"[A] Camera simulada:  {camera}"]
         middle = ["~COM O DRONE: so leitura, nada e armado",
                   "[K] Testar o drone: diz o que impediria o voo"]
         names = _columns(self.blocks, width - 4) if self.blocks else \
@@ -718,7 +718,7 @@ class Mapping(Output):
                      f"3. sudo systemctl enable --now {SERVICE_NAME}",
                      "", "O VillaNav nao altera o sistema: os comandos sao seus."]
         else:
-            body += ["~PRONTO PARA MAPEAR?", *(self.output_rows(6) or ["  (sem resposta)"]),
+            body += ["~ANTES DE MAPEAR", *(self.output_rows(6) or ["  (sem resposta)"]),
                      "~AGORA", *dados.capture_lines(dados.capture_state()),
                      "~COMO VOAR",
                      "1. ligue o drone e espere 'VN captura pronta' na estacao de solo",

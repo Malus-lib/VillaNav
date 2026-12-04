@@ -293,7 +293,7 @@ def test_mapeamento_so_confere(project, monkeypatch):
     app.press("m")
     wait_job(app)
     text = app.text()
-    assert "PRONTO PARA MAPEAR?" in text and "nao tem 'camera.fonte'" in text
+    assert "ANTES DE MAPEAR" in text and "nao tem 'camera.fonte'" in text
     assert "Iniciar" not in text and "Parar" not in text
     app.press("v")
     assert "COMO INSTALAR" in app.text() and "sudo systemctl enable" in app.text()

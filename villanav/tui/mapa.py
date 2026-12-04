@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""'Pronto para mapear?': conferencias de SOMENTE LEITURA, em processo separado.
+"""'Antes de mapear': conferencias de SOMENTE LEITURA, em processo separado.
 
     python -m villanav.tui.mapa PERFIL PASTA_DE_PLUGINS
 

@@ -28,7 +28,7 @@ load_plugins(EXAMPLES)
 
 @pytest.fixture
 def board(tmp_path, monkeypatch):
-    """Uma placa de mentira: modulo gpiod falso e /sys/class/pwm numa pasta."""
+    """Uma placa simulada: modulo gpiod falso e /sys/class/pwm numa pasta."""
     calls = []
     chip_file = tmp_path / "gpiochip0"
     chip_file.write_text("")
@@ -162,7 +162,7 @@ def test_aciona_rele_e_servo(board):
         out.set_relay("gara", True)
 
 
-def test_gpiozero_com_pinos_de_mentira(monkeypatch):
+def test_gpiozero_com_pinos_simulados(monkeypatch):
     gpiozero = pytest.importorskip("gpiozero")
     from gpiozero.pins.mock import MockFactory, MockPWMPin
 

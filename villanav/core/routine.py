@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Mateus Correia
 """Rotinas em Python: cabecalho (ROTINA) e funcao executar(drone).
 
-ATENCAO: carregar uma rotina executa o codigo dela. So use arquivos em que voce confia.
+ATENCAO: carregar uma rotina executa o codigo dela.
 """
 
 import hashlib

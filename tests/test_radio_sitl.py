@@ -16,7 +16,7 @@ LAND = MODE_NUMBERS["LAND"]
 
 
 def hold_channel(pilot, channel, pwm, seconds=1.2):
-    """Radio de mentira: mantem um canal num valor (os outros ficam como estao)."""
+    """Radio simulado: mantem um canal num valor (os outros ficam como estao)."""
     values = [65535] * 8
     values[channel - 1] = pwm
     end = time.monotonic() + seconds

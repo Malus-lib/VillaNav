@@ -3,7 +3,7 @@
 """Qual adaptador carrega qual modelo. Plugins registram os seus com @register_detector.
 
 ATENCAO: carregar um modelo de terceiro pode executar codigo (arquivos .pt do PyTorch sao
-pickle). So use modelos em que voce confia, e confira a licenca dos pesos.
+pickle). Confira tambem a licenca dos pesos.
 """
 
 import os

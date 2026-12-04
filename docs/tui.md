@@ -36,7 +36,7 @@ toma a tela se o processo da missão parar. O rádio continua sendo a proteção
 | Preparar o voo | setas mudam de item · `S` marca ou desmarca o item aberto · `C` "conferi todo o checklist" · `R` ler de novo · `ESC` voltar |
 | Confirmar | `V` arma e voa · **qualquer outra tecla cancela** |
 | Voo | `Ctrl+C` pousar · setas rolam os eventos · `Q` volta ao início só depois do fim |
-| Treino sem voo | `H` hélices retiradas · `S` treinar · `A` câmera de mentira acha / não acha · `K` testar o drone (não arma) · setas rolam · `ESC` voltar |
+| Treino sem voo | `H` hélices retiradas · `S` treinar · `A` câmera simulada acha / não acha · `K` testar o drone (não arma) · setas rolam · `ESC` voltar |
 | Mapeamento | `R` conferir de novo · `V` como instalar o início automático · `ESC` voltar |
 | Bench | `M` medir · `G` gravar o relatório · `ESC` voltar |
 | Histórico | setas escolhem · `ENTER` eventos · `ESC` voltar |

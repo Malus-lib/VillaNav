@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""A tela de voo sem terminal (Pilot do Textual), com uma missao de mentira (sem voo)."""
+"""A tela de voo sem terminal (Pilot do Textual), com uma missao simulada (sem voo)."""
 
 import asyncio
 import os

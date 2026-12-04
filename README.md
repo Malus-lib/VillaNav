@@ -153,7 +153,7 @@ Em voo, **`Ctrl+C` manda LAND**; se a conexão cair, a missão continua.
 | Preparar o voo | setas · `S` marca ou desmarca o item aberto · `C` conferi todo o checklist · `R` ler de novo · `ESC` voltar |
 | Confirmar | `V` arma e voa · qualquer outra tecla cancela |
 | Voo | `Ctrl+C` pousar · setas rolam os eventos · `Q` só depois do fim |
-| Treino sem voo | `H` hélices retiradas · `S` treinar · `A` câmera de mentira · `K` testar o drone · `ESC` voltar |
+| Treino sem voo | `H` hélices retiradas · `S` treinar · `A` câmera simulada · `K` testar o drone · `ESC` voltar |
 | Mapeamento | `R` conferir de novo · `V` como instalar o início automático · `ESC` voltar |
 | Bench | `M` medir · `G` gravar o relatório · `ESC` voltar |
 | Histórico | setas · `ENTER` eventos · `ESC` voltar |

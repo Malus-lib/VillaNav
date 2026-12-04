@@ -10,7 +10,7 @@ Perfil ('pino' e a numeracao BCM, a do 'GPIO17', nao a posicao no conector):
 Instalacao: 'pip install gpiozero' (BSD-3-Clause) e o 'lgpio' pelo sistema
 ('sudo apt install python3-lgpio', com o venv criado com '--system-site-packages').
 
-NUNCA TESTADO numa placa (so com os pinos de mentira do proprio gpiozero). Limites: o
+NUNCA TESTADO numa placa (so com os pinos simulados do proprio gpiozero). Limites: o
 'check' nao consegue conferir um pino sem aciona-lo; o PWM do servo e gerado por software e
 pode tremer; ao encerrar o programa os pinos sao liberados e o servo para de receber sinal.
 """

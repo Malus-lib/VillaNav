@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""A TUI num pseudo-terminal de verdade, com uma missao de mentira em outro processo (sem voo).
+"""A TUI num pseudo-terminal de verdade, com uma missao simulada em outro processo (sem voo).
 
 Percorre o caminho real do Ctrl+C: tecla no terminal -> sinal -> TUI -> missao.
 """
