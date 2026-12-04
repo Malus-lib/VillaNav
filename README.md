@@ -127,8 +127,8 @@ de partida. Abra o código, experimente no simulador e faça o VillaNav voar do 
 Detalhes em [docs/seguranca.md](docs/seguranca.md).
 
 ## Requisitos
-- ArduCopter numa Pixhawk ou compatível (somente multirrotores; PX4 não é suportado);
-- computador de bordo com Linux, ligado à Pixhawk por serial;
+- ArduCopter numa Pixhawk ou FC compatível (somente multirrotores; PX4 não é suportado);
+- computador de bordo com Linux, ligado ao FC por serial;
 - Python 3.10 ou 3.13 (as versões com suporte oficial).
 
 ## Instalação
