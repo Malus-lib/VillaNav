@@ -119,7 +119,7 @@ São aproximações planas, boas para poucas centenas de metros.
 ## Os blocos de movimento por dentro
 Estes blocos são um ponto de partida: atendem bem o caso geral e mostram como comandar o veículo,
 mas não foram ajustados para nenhuma missão específica. Fique à vontade para mudá-los, ou
-escrever os seus, conforme o que a sua missão exige. Use o simulador sempre se sentir necessidade.
+escrever os seus, conforme o que a sua missão exige. Use o simulador sempre sentir necessidade.
 
 Código: `villanav/blocks/movement.py` e, para `centralizar`, `villanav/blocks/vision.py`. Use-os
 como exemplo.
@@ -186,7 +186,7 @@ Código: `villanav/vision/services.py` e `villanav/blocks/vision.py`.
 - No `--simular`, câmera e detector não são reais: trate `ctx.services.get("simulacao")`, como
   fazem os blocos de visão.
 
-## Regras para o bloco se comportar
+## Regras para o bloco funcionar bem
 - Use `ctx.sleep` e `ctx.wait_for`, nunca `time.sleep` em laços longos: assim o cancelamento
   funciona. Mesmo um bloco travado não impede o LAND, mas ele continuará ocupando o processo.
 - Comando de **velocidade** precisa ser reenviado a cada menos de 1 s; sem reenvio o drone para
