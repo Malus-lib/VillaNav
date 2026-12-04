@@ -9,7 +9,7 @@ conecta a ele pela rede. Câmeras, relé e servo são os de verdade. **Nenhum mo
 ## 0. O que anotar antes
 Modelo do Pi e RAM; sistema (`cat /etc/os-release`); `python3 --version`; modelo das câmeras.
 
-**O VillaNav tem suporte oficial só ao Python 3.10 e 3.13.** Use um sistema com 3.13 (o Raspberry
+O VillaNav tem suporte oficial só ao Python 3.10 e 3.13. Use um sistema com 3.13 (o Raspberry
 Pi OS baseado no Debian Trixie; confira com `python3 --version`). A versão anterior, Bookworm,
 traz o 3.11, sem suporte.
 
@@ -100,14 +100,14 @@ Salve como `testar_saidas.py` e rode `.venv/bin/python testar_saidas.py teste_pi
       com `gpioinfo` e habilitar o PWM no sistema (`dtoverlay`; consulte a documentação oficial do seu modelo).
 
 ## 7. Missão com voo simulado e hardware real
-No **seu computador**, numa rede em que você confia (o simulador aceita qualquer conexão):
+No seu computador, numa rede em que você confia (o simulador aceita qualquer conexão):
 ```bash
 mkdir -p /tmp/vn-sitl && cd /tmp/vn-sitl
 ~/ardupilot/build/sitl/bin/arducopter --model quad --speedup 1 -I0 \
   --home -22.0,-47.9,800,0 \
   --defaults ~/ardupilot/Tools/autotest/default_params/copter.parm,$HOME/villanav/tests/sitl_params.parm
 ```
-No **Pi**, acrescente `camera: {fonte: 0, hfov_graus: 62}` ao `teste_pi.yaml` (ou
+No Pi, acrescente `camera: {fonte: 0, hfov_graus: 62}` ao `teste_pi.yaml` (ou
 `fonte: "picamera2"`) e crie `teste_pi.py`:
 <!-- teste: rotina_pi -->
 ```python
@@ -144,10 +144,10 @@ expira e o voo é recusado.
 
 ## 9. Modo captura com fotos reais e importação no ODM
 As fotos são da câmera de verdade; as posições são as do voo simulado. Não se avalia mapa nenhum,
-só se o ODM **carrega** o que o VillaNav entregou.
+só se o ODM carrega o que o VillaNav entregou.
 
 1. No SITL do seu computador (passo 7), grave `CAM1_TYPE` = 5 pela estação de solo (porta 5762) e
-   **reinicie o SITL na mesma pasta**: o parâmetro só vale depois de reiniciar.
+   reinicie o SITL na mesma pasta: o parâmetro só vale depois de reiniciar.
 2. No Pi, com `camera` no `teste_pi.yaml` (e `hfov_graus`), aponte a câmera para uma cena com
    detalhes e rode:
    ```bash
@@ -177,7 +177,7 @@ Com o SITL do passo 7 no seu computador e **sem hélices** em qualquer drone por
    - [ ] o treino sem voo e o teste do drone funcionam? A data e o código do arquivo mudam quando
          você copia uma versão nova?
    - [ ] voe no simulador pela TUI e aperte `Ctrl+C`: o voo simulado pousa?
-   - [ ] repita, **derrube o SSH** durante a espera e abra a TUI de novo: ela vai para o voo em
+   - [ ] repita, derrube o SSH durante a espera e abra a TUI de novo: ela vai para o voo em
          andamento?
    - [ ] repita dentro do `tmux`, derrubando o SSH.
    - [ ] durante o voo, quanto de CPU a TUI usa (`top`) e a temperatura sobe?

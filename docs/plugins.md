@@ -1,24 +1,24 @@
 # Adaptar e construir: o guia de plugins
 
-Comece por aqui. Tudo abaixo se faz **sem alterar o núcleo do VillaNav**. Cada exemplo deste
+Tudo abaixo se faz sem alterar o núcleo do VillaNav. Cada exemplo deste
 guia é executado por `tests/test_guia_plugins.py`, com peças falsas no lugar do hardware.
 
-**Atenção:** plugin é código Python com acesso total ao computador de bordo. Só use o que você confia.
+**Atenção:** plugin é código Python com acesso total ao computador de bordo.
 
 Como o VillaNav funciona por dentro (processo da missão, supervisor, limites, o que acontece
 quando um bloco falha): `como_funciona.md`.
 
-## O que você quer fazer?
+## Qual extensão usar
 | Quero | Faça | Detalhe |
 |---|---|---|
 | juntar blocos que já existem | uma função na própria rotina | abaixo |
 | variar um bloco do núcleo | um bloco novo que herda dele | abaixo |
-| uma ação nova (`drone.algo()`) | um **bloco** | `como_criar_um_bloco.md` |
-| usar outra câmera | um **registro de câmera** | abaixo |
-| ler um sensor | um **sensor** | abaixo |
-| usar outro modelo de visão | um **adaptador de detector** | `modelos_proprios.md` |
-| acionar relé ou servo com a biblioteca da sua placa | um **driver de saída** | abaixo |
-| oferecer outro recurso (rádio, banco de dados...) | uma **capacidade** | abaixo |
+| uma ação nova (`drone.algo()`) | um bloco | `como_criar_um_bloco.md` |
+| usar outra câmera | um registro de câmera | abaixo |
+| ler um sensor | um sensor | abaixo |
+| usar outro modelo de visão | um adaptador de detector | `modelos_proprios.md` |
+| acionar relé ou servo com a biblioteca da sua placa | um driver de saída | abaixo |
+| oferecer outro recurso (rádio, banco de dados...) | uma capacidade | abaixo |
 
 ## Onde o VillaNav procura plugins
 - na pasta `plugins/` do diretório de onde você o executa (carregada sozinha);
@@ -48,7 +48,7 @@ def executar(drone):
     drone.pousar()
 ```
 
-Para mudar o comportamento de um bloco, herde dele e **dê outro nome** (o nome do original não
+Para mudar o comportamento de um bloco, herde dele e dê outro nome (o nome do original não
 pode ser reaproveitado):
 <!-- teste: variacao -->
 ```python
@@ -151,7 +151,7 @@ class MeuDetector(Detector):
 Preparo da imagem e leitura da saída: `modelos_proprios.md`.
 
 ## Um driver de relé ou servo
-O VillaNav **não traz biblioteca de GPIO**: você usa a que funciona na sua placa.
+O VillaNav não traz biblioteca de GPIO: você usa a que funciona na sua placa.
 <!-- teste: driver -->
 ```python
 from villanav.gpio import register_relay, register_servo, reject_unknown
@@ -204,7 +204,7 @@ escreva a sua):
 | `plugins/exemplos/saida_gpiozero.py` | `gpiozero` (relé e servo) | Raspberry Pi |
 | `plugins/exemplos/saida_kernel.py` | `gpiod` (relé), `pwm_kernel` (servo) | Linux com `gpiochip` e PWM habilitado |
 
-O VillaNav garante que **ele** só aciona quando a rotina manda ou no estado final que você
+O VillaNav garante que ele só aciona quando a rotina manda ou no estado final que você
 pediu. Que o `check` do seu driver não mexa em nada é responsabilidade do driver.
 
 ## Uma capacidade nova

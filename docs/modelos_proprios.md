@@ -1,10 +1,10 @@
 # Usar modelos de outras pessoas (ou os seus)
 
-O VillaNav não depende de um modelo específico. A rotina pede uma **classe**; um **adaptador**
+O VillaNav não depende de um modelo específico. A rotina pede uma classe; um adaptador
 sabe rodar o arquivo do modelo e devolver `(classe, confiança, caixa)`.
 
-**Atenção:** um arquivo `.pt` do PyTorch pode executar código ao ser carregado. Só use modelos
-em que você confia e confira a **licença dos pesos**.
+**Atenção:** um arquivo `.pt` do PyTorch pode executar código ao ser carregado. Confira também a
+licença dos pesos.
 
 Exemplo curto pronto: `rotinas/com_modelo/onibus.py` (usa o `yolo26n.pt`).
 
@@ -24,7 +24,7 @@ def executar(drone):
         drone.centralizar(alvo)
     drone.pousar()
 ```
-Os modelos são carregados e aquecidos **antes** do voo; classe inexistente reprova o preflight.
+Os modelos são carregados e aquecidos antes do voo; classe inexistente reprova o preflight.
 
 ## Ultralytics (`.pt`)
 Pronto para uso: `pip install villanav[visao,yolo]`. Traz o PyTorch (grande). Para a versão só
@@ -47,8 +47,8 @@ class Meu(Detector):
 Rode com `--plugins pasta_do_adaptador`.
 
 ### O que não funciona sozinho
-Cada família de modelo tem **preparo da imagem** (tamanho, cores, normalização) e **formato de
-saída** próprios. Um adaptador errado não dá erro: detecta nada, ou detecta lixo. Teste com
+Cada família de modelo tem preparo da imagem (tamanho, cores, normalização) e formato de
+saída próprios. Um adaptador errado não dá erro: detecta nada, ou detecta lixo. Teste com
 imagens conhecidas antes:
 ```python
 import cv2

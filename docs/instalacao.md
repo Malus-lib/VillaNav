@@ -25,8 +25,8 @@ Instalar exige internet: faça antes de ir ao campo. Atualize só manualmente, n
 A porta e a forma de habilitá-la mudam de placa para placa. Para o Raspberry Pi, segundo a
 [documentação oficial](https://www.raspberrypi.com/documentation/computers/configuration.html)
 (consultada em 29/11/2026; **não testado numa placa**):
-- em qualquer modelo: em `raspi-config`, *Interface Options > Serial Port*: **não** ao console de
-  login e **sim** à porta serial;
+- em qualquer modelo: em `raspi-config`, *Interface Options > Serial Port*: não ao console de
+  login e sim à porta serial;
 - Pi 4: nos pinos 14/15 a porta principal é a *mini UART* (`/dev/ttyS0`), menos confiável em
   velocidades altas. A UART completa (`/dev/ttyAMA0`) vem ligada ao Bluetooth; movê-la para os
   pinos exige ajuste no `config.txt` (consulte a documentação oficial);

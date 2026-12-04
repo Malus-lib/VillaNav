@@ -95,7 +95,7 @@ Detalhes em [docs/seguranca.md](docs/seguranca.md).
 ## Requisitos
 - ArduCopter numa Pixhawk ou compatível (somente multirrotores; PX4 não é suportado);
 - computador de bordo com Linux, ligado à Pixhawk por serial;
-- **Python 3.10 ou 3.13** (as versões com suporte oficial).
+- Python 3.10 ou 3.13 (as versões com suporte oficial).
 
 ## Instalação
 ```bash
@@ -124,10 +124,10 @@ rm -rf .git                       # histórico do projeto
 ```bash
 .venv/bin/villanav run rotinas/quadrado.py --perfil profiles/vehicles/sitl_quad.yaml --simular
 ```
-O `--simular` percorre a rotina num drone de mentira e confere os limites. Para voar no simulador,
+O `--simular` percorre a rotina num drone simulado, sem física, e confere os limites. Para voar no simulador,
 suba o ArduPilot SITL (ver [docs/instalacao.md](docs/instalacao.md)) e tire o `--simular`.
 
-Cada drone tem um **perfil** em YAML (porta, limites, bateria, GPS): copie
+Cada drone tem um perfil em YAML (porta, limites, bateria, GPS): copie
 `profiles/vehicles/exemplo.yaml`.
 
 ## Comandos

@@ -7,7 +7,7 @@
 |---|---|
 | `villanav check --perfil P.yaml [--rotina R.py] [--plugins PASTA]` | preflight somente leitura; não arma. Com `--rotina`, confere também os limites e o que ela exige (câmera, modelo, sensor, relé e servo) |
 | `villanav run R.py --perfil P.yaml --dry-run` | valida rotina e limites sem conectar |
-| `villanav run R.py --perfil P.yaml --simular [--visao achou]` | executa num drone de mentira e lista ações, mensagens e fotos |
+| `villanav run R.py --perfil P.yaml --simular [--visao achou]` | executa num drone simulado e lista ações, mensagens e fotos |
 | `villanav run R.py --perfil P.yaml` | preflight, confirmação e voo |
 | `villanav acompanhar` | reconecta ao andamento da última missão |
 | `villanav list [--plugins PASTA]` | blocos disponíveis |
@@ -41,11 +41,11 @@ limite do bloco e a vigilância continuam valendo. **Depois de um tempo esgotado
 `ir_para_gps`, o alvo já foi enviado e continua ativo:** o drone segue para ele até o próximo
 comando. Detalhes: `como_funciona.md`.
 
-Importar uma rotina **executa o código dela**: só use arquivos em que confia e não ponha ações
+Importar uma rotina **executa o código dela**: não ponha ações
 fora de `executar`.
 
 ## Mover e girar
-A direção está no nome e os valores são **sempre positivos**:
+A direção está no nome e os valores são sempre positivos:
 
 | Comando | O drone |
 |---|---|
@@ -60,7 +60,7 @@ A direção está no nome e os valores são **sempre positivos**:
   drone estiver a mais de 2 m desse ponto (ou 1,5 m em altura), ou depois de `decolar`,
   `centralizar` ou `pairar`, o `mover` parte de onde o drone está.
 - **O nariz só muda com `girar`** (e no `rtl`, que segue o ajuste do ArduPilot).
-- Os giros contam a partir do **rumo pedido**, não do lido: quatro giros de 90° voltam ao rumo
+- Os giros contam a partir do rumo pedido, não do lido: quatro giros de 90° voltam ao rumo
   inicial. Se algo mudar o rumo em mais de 15°, vale o rumo atual.
 - Um valor negativo, ou duas direções opostas juntas, é recusado; o `--simular` mostra antes do voo.
 - Pode combinar direções: `mover(frente_m=3, direita_m=2)` vai em linha reta, na diagonal.
@@ -69,7 +69,7 @@ A direção está no nome e os valores são **sempre positivos**:
 ## Relé e servo no computador de bordo (EXPERIMENTAL)
 **Nunca testado numa placa.** Não faça carga ou segurança depender disto antes de testar na sua.
 
-O VillaNav **não traz biblioteca de GPIO**. Escolha um driver de exemplo ou escreva o seu
+O VillaNav não traz biblioteca de GPIO. Escolha um driver de exemplo ou escreva o seu
 (`plugins.md`) e rode com `--plugins`.
 ```yaml
 gpio:                                   # no perfil; cada saida diz o driver
@@ -81,10 +81,10 @@ gpio:                                   # no perfil; cada saida diz o driver
 drone.rele("garra", ligado=True)
 drone.servo("tampa", angulo_graus=90)
 ```
-- Antes do voo, o `run` pede ao driver que confira cada saída **sem acionar**.
+- Antes do voo, o `run` pede ao driver que confira cada saída sem acionar.
 - O VillaNav aciona quando a rotina manda. Opcionalmente, o perfil diz o estado final de cada
   saída (`ao_terminar: ligado` ou `desligado` no relé; `ao_terminar_graus: 0` no servo),
-  aplicado **só quando a rotina conclui**. **Ao abortar, falhar ou o piloto assumir, não mexe em
+  aplicado só quando a rotina conclui. **Ao abortar, falhar ou o piloto assumir, não mexe em
   nada.**
 - O que acontece com o pino depois que o programa encerra depende da biblioteca e da placa.
 - A alimentação de relés e servos é por sua conta; pinos da placa só fornecem sinal.
@@ -92,7 +92,7 @@ drone.servo("tampa", angulo_graus=90)
 Para testar no chão antes de depender, **sem hélices**, siga `teste_raspberry.md` (passos 6 e 7).
 
 ## Quando o drone "chegou"
-O `mover`, o `ir_para_gps` e o `levantamento` mandam um **ponto de destino**; quem acelera, freia e
+O `mover`, o `ir_para_gps` e o `levantamento` mandam um ponto de destino; quem acelera, freia e
 segura o ponto contra o vento é o ArduPilot. O VillaNav só confere se chegou antes de seguir.
 ```yaml
 chegada:                # no perfil; estes são os padrões
@@ -130,7 +130,7 @@ cores:                              # faixas [[h, s, v] mínimo, [h, s, v] máxi
 | D | + detecção quase em tempo real | modelo até 100 ms |
 
 São **indicativas**: números redondos escolhidos para orientar, nunca conferidos numa placa. O que
-vale é o tempo medido com o **seu** modelo (`--modelo`) contra o que a sua missão precisa.
+vale é o tempo medido com o seu modelo (`--modelo`) contra o que a sua missão precisa.
 
 ## Centralizar no alvo
 `drone.centralizar(alvo, velocidade_max_ms=0.4, ganho=2.0, tolerancia=0.08)`, com a câmera para
@@ -141,7 +141,7 @@ drone: se ele passa do alvo e volta, diminua; se demora a chegar, aumente.
 ## Confirmação
 Depois do preflight, responda `s` a cada grupo (GPS, bateria, failsafes, rádio, rotina) e, na
 pergunta final, `v`. ENTER significa não. A confirmação vale 60 s; o preflight é relido antes de
-armar. Há **uma decolagem por execução**: o VillaNav nunca rearma. Por isso a rotina deve
+armar. Há uma decolagem por execução: o VillaNav nunca rearma. Por isso a rotina deve
 decolar logo no começo (esperar mais de 60 s antes de decolar faz o voo ser recusado).
 
 ## Durante o voo
@@ -173,7 +173,7 @@ Ver `profiles/vehicles/exemplo.yaml`. Os números são **exemplos não validados
 | `camera.atraso_s` | atraso da câmera, para georreferenciar | 0 |
 | `gpio.reles`, `gpio.servos` | saídas nos pinos do computador de bordo (acima) | nenhuma |
 
-Chave desconhecida em qualquer seção **recusa o perfil**.
+Chave desconhecida em qualquer seção recusa o perfil.
 
 ## Registro de cada voo
 Em `runs/<data>_<nome>/`: `events.jsonl` (rotina e perfil usados, preflight, comandos, modos,

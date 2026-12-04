@@ -14,11 +14,11 @@ Rotinas, blocos e plugins são escritos no seu computador e copiados para a plac
 a TUI mostra a data e um código curto de cada arquivo para você conferir a versão. Ela não edita
 nada, e um arquivo alterado vale na próxima ação, sem reabrir a tela.
 
-Tamanho mínimo: **80 colunas por 24 linhas**. Menor que isso, nada se marca nem se confirma; num
+Tamanho mínimo: 80 colunas por 24 linhas. Menor que isso, nada se marca nem se confirma; num
 voo, a tela mostra o essencial e o `Ctrl+C` continua valendo.
 
 Ao abrir aparece a tela com o nome: qualquer tecla continua (ela não vale para a tela seguinte) e
-`Q` sai. **Com um voo em andamento essa tela é pulada** e a TUI vai direto para o voo.
+`Q` sai. Com um voo em andamento essa tela é pulada e a TUI vai direto para o voo.
 
 ## Ctrl+C
 **Durante um voo, `Ctrl+C` manda LAND**, em qualquer tela. A TUI não fecha antes de o LAND ser
@@ -46,13 +46,13 @@ toma a tela se o processo da missão parar. O rádio continua sendo a proteção
 ## Preparar e voar
 1. Escolha rotina e perfil no Início e aperte `P`.
 2. O VillaNav lê o drone (nada é armado). Com uma falha, o voo fica bloqueado.
-3. No **CHECKLIST PRE VOO**, leia o item aberto, aperte `S` e vá ao próximo com a seta. Só o item
+3. No CHECKLIST PRE VOO, leia o item aberto, aperte `S` e vá ao próximo com a seta. Só o item
    aberto pode ser marcado; a seleção não desce sozinha, para uma tecla presa ou acumulada no SSH
    não marcar o que você não abriu.
 4. Com todos marcados, `C`.
 5. Na pergunta final, `V`.
 
-Os valores lidos **vencem em 60 s**; vencidos, aperte `R` e confira de novo. Se a rotina ou o
+Os valores lidos vencem em 60 s; vencidos, aperte `R` e confira de novo. Se a rotina ou o
 perfil mudarem depois da leitura, o voo é recusado.
 
 ## O que a TUI se recusa a fazer
@@ -75,4 +75,4 @@ Se quiser que a tela sobreviva a uma queda da conexão, abra dentro do `tmux`:
     tmux new -s villanav
     villanav tui ~/projeto
 
-Isso mantém a **tela**; a missão já continua sozinha sem ele.
+Isso mantém a tela; a missão já continua sozinha sem ele.

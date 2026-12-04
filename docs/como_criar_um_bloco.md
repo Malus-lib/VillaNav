@@ -4,7 +4,7 @@ Um bloco é uma ação que a rotina chama como `drone.<nome>(...)`. Você cria u
 pasta de plugins; o núcleo do VillaNav não muda. Visão geral de todos os tipos de plugin:
 `plugins.md`.
 
-**Atenção:** plugin é código Python com acesso total ao computador de bordo. Só use o que você confia.
+**Atenção:** plugin é código Python com acesso total ao computador de bordo.
 
 ## Onde colocar
 - pasta `plugins/` do diretório de onde você roda o `villanav` (carregada sozinha);
@@ -55,7 +55,7 @@ Como as peças se encaixam (processo da missão, supervisor, o que acontece quan
 | Chamada | Faz | Saiba |
 |---|---|---|
 | `telemetry()` | uma fotografia da telemetria (abaixo) | não espera; cada chamada lê o valor mais recente |
-| `goto(lat, lon, alt_m)` | envia um alvo de posição; `alt_m` em metros acima do ponto de decolagem | volta **na hora**, sem esperar chegar. O nariz fica na proa de `heading()`. Uma nova chamada substitui o alvo anterior. Alvo de posição não precisa ser reenviado. Cada chamada confere os limites e grava uma linha `goto` no `events.jsonl` |
+| `goto(lat, lon, alt_m)` | envia um alvo de posição; `alt_m` em metros acima do ponto de decolagem | volta na hora, sem esperar chegar. O nariz fica na proa de `heading()`. Uma nova chamada substitui o alvo anterior. Alvo de posição não precisa ser reenviado. Cada chamada confere os limites e grava uma linha `goto` no `events.jsonl` |
 | `velocity(frente, direita, baixo, yaw_rate_deg=0)` | velocidade em m/s no referencial do drone | reenviar a cada menos de 1 s. Recusa velocidade acima do limite e empurrar o drone para fora da altura ou da distância da rotina |
 | `set_yaw(graus, relative=True, clockwise=True)` | gira o nariz | com `relative=False`, `graus` é a proa absoluta (0 = norte) |
 | `set_speed(ms)` | velocidade de deslocamento dos próximos `goto` | até `velocidade_max_ms` da rotina |
@@ -81,7 +81,7 @@ desarmar, parâmetros nem à conexão MAVLink.
 - `ctx.allow(segundos)`: mais prazo para o bloco atual (ver "O prazo de cada bloco" em
   `como_funciona.md`);
 - `ctx.arrival`: a `chegada` do perfil (`raio_m`, `altura_m`, `velocidade_ms`, `tempo_base_s`,
-  `fator_tempo`). Vale para o voo inteiro; **leia, não altere**;
+  `fator_tempo`). Vale para o voo inteiro: leia, não altere;
 - `ctx.log.event("mensagem")` aparece no acompanhamento; `ctx.log.write("tipo", campo=valor)`
   só grava no `events.jsonl`;
 - `ctx.services`: câmera, detector, sensores, `gpio`, conforme o `exige` da rotina.
@@ -94,7 +94,7 @@ sem atualização há mais de 2,5 s**: confira antes de fazer contas.
 |---|---|---|
 | `lat`, `lon` | graus | 10 vezes por segundo |
 | `alt_rel` | m acima do ponto de decolagem | 10 vezes por segundo |
-| `vn`, `ve`, `vd` | m/s para norte, leste e **baixo** | 10 vezes por segundo |
+| `vn`, `ve`, `vd` | m/s para norte, leste e baixo | 10 vezes por segundo |
 | `heading` | proa, 0 a 360 graus (0 = norte) | 10 vezes por segundo |
 | `roll`, `pitch`, `yaw` | graus | 10 vezes por segundo |
 | `mode`, `armed` | texto (`"GUIDED"`), verdadeiro ou falso | a cada mensagem de heartbeat |
@@ -119,7 +119,7 @@ São aproximações planas, boas para poucas centenas de metros.
 ## Os blocos de movimento por dentro
 Estes blocos são um ponto de partida: atendem bem o caso geral e mostram como comandar o veículo,
 mas não foram ajustados para nenhuma missão específica. Fique à vontade para mudá-los, ou
-escrever os seus, conforme o que a sua missão exige. Use o simulador sempre sentir necessidade.
+escrever os seus, conforme o que a sua missão exige. Use o simulador sempre que sentir necessidade.
 
 Código: `villanav/blocks/movement.py` e, para `centralizar`, `villanav/blocks/vision.py`. Use-os
 como exemplo.
@@ -127,8 +127,8 @@ como exemplo.
 | Bloco | Envia | Termina quando | Tempo limite |
 |---|---|---|---|
 | `decolar` | modo GUIDED, arma e decola | altura a no máximo 0,4 m abaixo da pedida (ou 8 % dela, o que for maior), subindo ou descendo a menos de 0,25 m/s | 40 s + 2 s por metro |
-| `mover` | **um** alvo (`goto`), calculado a partir de `start_point()` e `heading()` | a `chegada` do perfil é atendida (distância, altura e velocidade) | pela distância e pela `chegada` (ver `uso.md`) |
-| `ir_para_gps` | **um** alvo na coordenada pedida | idem | idem |
+| `mover` | um alvo (`goto`), calculado a partir de `start_point()` e `heading()` | a `chegada` do perfil é atendida (distância, altura e velocidade) | pela distância e pela `chegada` (ver `uso.md`) |
+| `ir_para_gps` | um alvo na coordenada pedida | idem | idem |
 | `levantamento` | um alvo por ponto de foto, com a mesma espera | idem, a cada ponto | idem, a cada ponto |
 | `girar` | giro relativo à proa lida, somando o que faltou do giro anterior | proa a menos de 5° da pedida | 25 s |
 | `centralizar` | velocidade, a cada 0,1 s, proporcional ao erro na imagem | alvo dentro da tolerância em 5 imagens seguidas | `tempo_limite_s` |
@@ -150,7 +150,7 @@ giro ou de uma chegada não se soma ao movimento seguinte.
 
 | Chamada | Proa pedida | Último alvo |
 |---|---|---|
-| `goto` (`mover`, `ir_para_gps`, `levantamento` e **o seu bloco**) | grava a proa usada | grava o alvo |
+| `goto` (`mover`, `ir_para_gps`, `levantamento` e o seu bloco) | grava a proa usada | grava o alvo |
 | `set_yaw` (`girar`) | grava a proa pedida | mantém |
 | `velocity` (`centralizar`) | apaga, se houver giro (`yaw_rate_deg`) | apaga |
 | `hold` (`pairar`) | mantém | apaga |
@@ -189,8 +189,8 @@ Código: `villanav/vision/services.py` e `villanav/blocks/vision.py`.
 ## Regras para o bloco funcionar bem
 - Use `ctx.sleep` e `ctx.wait_for`, nunca `time.sleep` em laços longos: assim o cancelamento
   funciona. Mesmo um bloco travado não impede o LAND, mas ele continuará ocupando o processo.
-- Comando de **velocidade** precisa ser reenviado a cada menos de 1 s; sem reenvio o drone para
-  em cerca de 3 s (`GUID_TIMEOUT`). Alvo de **posição** não tem esse limite.
+- Comando de velocidade precisa ser reenviado a cada menos de 1 s; sem reenvio o drone para
+  em cerca de 3 s (`GUID_TIMEOUT`). Alvo de posição não tem esse limite.
 - Não capture `BaseException`: é assim que a abortagem chega à sua função.
 
 ## Testar sem voar

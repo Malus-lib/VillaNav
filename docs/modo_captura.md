@@ -1,6 +1,6 @@
 # Modo captura (mapeamento)
 
-A missão é feita no Mission Planner ou QGroundControl e voada em **AUTO**. O VillaNav só
+A missão é feita no Mission Planner ou QGroundControl e voada em AUTO. O VillaNav só
 fotografa e georreferencia: **não envia comando de voo, modo, armamento ou parâmetro**.
 
 > Testado somente no SITL, com imagens de arquivo no lugar da câmera.
@@ -10,7 +10,7 @@ fotografa e georreferencia: **não envia comando de voo, modo, armamento ou par�
 |---|---|
 | `CAM1_TYPE` | 5 (MAVLink) |
 | `SERIAL2_PROTOCOL` | 2 (a porta do computador de bordo; em outra porta o índice muda) |
-Reinicie a Pixhawk depois. O modo captura **lê** o `CAM1_TYPE` (não grava): se não for 5, avisa
+Reinicie a Pixhawk depois. O modo captura lê o `CAM1_TYPE` (não grava): se não for 5, avisa
 na estação de solo (`VN AVISO: CAM1_TYPE=0, precisa ser 5`), repete o aviso em solo e **continua
 rodando**. Ele não confere a missão. Dispare por distância (`DO_SET_CAM_TRIGG_DIST`) ou
 `DO_DIGICAM_CONTROL` na missão.
@@ -32,7 +32,7 @@ avisos), que a tela de Mapeamento da TUI lê sem abrir a porta serial. Para isso
 precisam usar a mesma pasta de projeto.
 
 ## A porta é da captura
-Enquanto a captura roda, `villanav check` e `villanav run` **se recusam** a abrir a porta: dois
+Enquanto a captura roda, `villanav check` e `villanav run` se recusam a abrir a porta: dois
 programas na mesma porta serial dividiriam as mensagens. Pare a captura antes (com o serviço:
 `sudo systemctl stop villanav-captura`). Uma captura iniciada à mão só é reconhecida a partir da
 mesma pasta de projeto.

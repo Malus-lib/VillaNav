@@ -24,7 +24,7 @@ terminal (villanav run ou tui)            processo da missão (continua se o ter
 | Processo da missão | `villanav/core/mission.py` | carrega tudo de novo, confere, conecta e roda o supervisor |
 | Supervisor | `villanav/core/executor.py` | decide quando a rotina perde o direito de comandar e leva o drone a uma ação segura |
 | API da rotina | `villanav/core/drone.py` | o objeto `drone`: um método por bloco, mais leituras |
-| Contexto e fachada | `villanav/core/context.py` | `ctx` e `ctx.vehicle`: **o único lugar onde os limites da rotina são conferidos** |
+| Contexto e fachada | `villanav/core/context.py` | `ctx` e `ctx.vehicle`: o único lugar onde os limites da rotina são conferidos |
 | Blocos | `villanav/blocks/` | movimento, visão, câmera, saídas |
 | Adaptador de voo | `villanav/flight/` | a interface `FlightAdapter` e a única implementação, com pymavlink |
 | Segurança | `villanav/safety/` | perfil, preflight, confirmação, vigilância em voo |
@@ -38,13 +38,13 @@ terminal (villanav run ou tui)            processo da missão (continua se o ter
 3. **Confirmação**: o operador valida cada grupo com uma tecla (`safety/confirm.py`). Vale 60 s.
 4. **Início** (`launch.start`): grava `job.json`, com o resumo SHA-256 da rotina e do perfil, e
    inicia `villanav.core.mission` em outro processo.
-5. **Processo da missão** (`mission.run_mission`): carrega plugins, perfil e rotina **de novo** e
+5. **Processo da missão** (`mission.run_mission`): carrega plugins, perfil e rotina de novo e
    recusa se algum arquivo mudou depois da confirmação. Monta as capacidades, conecta, repete o
    preflight e cria o `Executor`.
 6. **Supervisor** (`Executor.run`): roda `executar(drone)` numa thread e, a cada 50 ms, olha
    Ctrl+C, troca de modo por fora, desarme, fim da rotina, prazo do bloco e vigilância.
 7. **Antes de armar**, dentro do `decolar`: o preflight é relido e a validade da confirmação,
-   conferida. O VillaNav arma **uma única vez** por execução e nunca rearma.
+   conferida. O VillaNav arma uma única vez por execução e nunca rearma.
 8. **Fim**: a fase final vai para `state.json`. As saídas `gpio` com `ao_terminar` só são
    aplicadas se a rotina concluiu. As capacidades são fechadas.
 
@@ -62,7 +62,7 @@ As fotos são georreferenciadas por `villanav/capture/recorder.py`, o mesmo cód
 ## Quem pode comandar o quê
 - **A rotina** só tem o objeto `drone`: os blocos registrados e algumas leituras.
 - **Um bloco** recebe `ctx`. Com `ctx.vehicle` ele pede movimentos; a fachada confere altura
-  máxima, altura mínima de 0,8 m, distância ao ponto de decolagem e velocidade **antes** de enviar.
+  máxima, altura mínima de 0,8 m, distância ao ponto de decolagem e velocidade antes de enviar.
   Não há acesso a armar, desarmar, parâmetros nem à conexão MAVLink.
 - **O adaptador** é o único que fala MAVLink. Ele recusa movimento fora do modo GUIDED pedido pelo
   VillaNav, depois de o piloto assumir, depois de um desarme não pedido e depois de uma abortagem.
@@ -74,7 +74,7 @@ total ao computador de bordo.
 | Acontece | Quem percebe | Resultado |
 |---|---|---|
 | um bloco levanta `BlockError` (parâmetro inválido, tempo de espera esgotado) | a rotina | se a rotina não tratar, ela termina com erro e o supervisor aplica o `em_falha` |
-| `LimitExceeded` (um tipo de `BlockError`) | a fachada, antes de enviar | o comando **não sai**; o resto é igual ao `BlockError` |
+| `LimitExceeded` (um tipo de `BlockError`) | a fachada, antes de enviar | o comando não sai; o resto é igual ao `BlockError` |
 | um bloco passa do prazo dele | supervisor | aborta com o `em_falha`, mesmo que a rotina esteja travada |
 | vigilância: bateria, GPS, geofence, telemetria, temperatura, duração | supervisor | a ação da tabela em `seguranca.md` |
 | Ctrl+C | supervisor | LAND, reenviado até confirmar |
@@ -104,10 +104,10 @@ prazo; o `mover` faz isso a partir da distância e da `chegada` do perfil. Um bl
 dentro de outro nunca ganha mais prazo que o bloco que o chamou.
 
 ## O `--simular`
-`villanav/core/sim.py`: um drone de mentira que chega a qualquer alvo **na hora**, com o tempo
-também instantâneo. Serve para conferir a lógica da rotina, os limites e os parâmetros dos
+`villanav/core/sim.py`: um drone simulado em memória, que chega a qualquer alvo na hora, com o
+tempo também instantâneo. Serve para conferir a lógica da rotina, os limites e os parâmetros dos
 blocos. **Não simula física**: tolerâncias de chegada, tempos e precisão só se ajustam no SITL.
-As capacidades também são de mentira, e `ctx.services["simulacao"]` existe; um bloco que lê
+As capacidades também são simuladas, e `ctx.services["simulacao"]` existe; um bloco que lê
 hardware deve tratar esse caso.
 
 ## O que fica gravado
