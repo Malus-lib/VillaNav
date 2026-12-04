@@ -4,7 +4,7 @@ Um bloco é uma ação que a rotina chama como `drone.<nome>(...)`. Você cria u
 pasta de plugins; o núcleo do VillaNav não muda. Visão geral de todos os tipos de plugin:
 `plugins.md`.
 
-**Atenção:** plugin é código Python com acesso total ao computador. Só use o que você confia.
+**Atenção:** plugin é código Python com acesso total ao computador de bordo. Só use o que você confia.
 
 ## Onde colocar
 - pasta `plugins/` do diretório de onde você roda o `villanav` (carregada sozinha);
