@@ -117,6 +117,11 @@ registro do voo grava só 2 leituras por segundo. Código: `villanav/flight/pyma
 São aproximações planas, boas para poucas centenas de metros.
 
 ## Os blocos de movimento por dentro
+Estes blocos são um ponto de partida: atendem bem o caso geral e mostram como comandar o veículo,
+mas não foram ajustados para nenhuma missão específica. **Fique à vontade para** mudá-los, ou
+escrever os seus, conforme o que a sua missão exige. **O simulador está aí para você testar sem
+medo.**
+
 Código: `villanav/blocks/movement.py` e, para `centralizar`, `villanav/blocks/vision.py`. Use-os
 como exemplo.
 

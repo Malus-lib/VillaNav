@@ -169,6 +169,15 @@ Detalhes em [docs/tui.md](docs/tui.md).
 | Saídas | `rele`, `servo` (experimentais; exigem um driver) |
 
 ## Adaptar e construir
+**Feito para ser adaptado.** O VillaNav é uma base, não uma solução fechada: cada parte foi
+pensada para ser trocada, estendida ou reescrita conforme a **sua** missão. Os blocos de movimento
+mostram isso bem. Eles voam o drone de verdade e dão conta de missões simples, mas existem
+principalmente para mostrar como as peças se encaixam. Funcionam bem no caso geral, e por isso
+mesmo não são afinados para nenhuma tarefa em particular. **Esse ajuste fino é seu.** Se a sua
+missão pede mais precisão, outro jeito de chegar ao ponto ou um comportamento que ninguém
+imaginou, escreva os seus blocos, usando os do VillaNav como ponto de partida. **Abra o código,
+experimente no simulador e faça o VillaNav voar do seu jeito.**
+
 Blocos, câmeras, sensores, modelos e drivers entram por plugin, sem alterar o núcleo:
 [docs/plugins.md](docs/plugins.md). Como as peças funcionam por dentro, para mudar um bloco ou
 escrever o seu: [docs/como_funciona.md](docs/como_funciona.md) e
