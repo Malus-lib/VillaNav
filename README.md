@@ -111,6 +111,17 @@ de partida. Abra o código, experimente no simulador e faça o VillaNav voar do 
 
 **Plugins e modelos são código com acesso ao sistema.**
 
+## Desenvolvimento em equipe
+Uma missão no VillaNav se divide em arquivos independentes, o que facilita o trabalho em equipe:
+- a rotina (`.py`) descreve a missão e os limites dela;
+- o perfil (YAML) descreve o drone: porta, limites, bateria, GPS e câmera;
+- os plugins (`.py`) trazem blocos, câmeras, sensores e modelos próprios.
+
+Cada pessoa pode cuidar de uma parte: uma escreve a rotina, outra o bloco de visão, outra ajusta o
+perfil do drone. São arquivos de texto, que cabem num repositório Git e passam por revisão. Cada
+uma ensaia a rotina sem drone, com `--simular`, ou no simulador. O registro de cada voo grava o
+resumo (SHA-256) da rotina e do perfil usados, para saber depois exatamente o que voou.
+
 ## O que foi testado
 > **Somente em simulação (ArduPilot SITL), com um quadricóptero simulado. Nada foi testado em
 > hardware:** nem controladora, nem placa, nem câmera, nem relé ou servo. Valores de bateria, GPS,
@@ -197,13 +208,20 @@ o seu modelo contra o que a sua missão precisa. O mapeamento não entra nas cla
 seguinte). O benchmark não prova que a placa é segura para voar.
 
 ## Mapeamento
-O VillaNav fotografa para fotogrametria de dois jeitos:
-- numa rotina, com `levantamento`, que cobre uma área parando para fotografar, ou `capturar_foto`,
-  para uma foto num ponto escolhido. As fotos ficam em `runs/<data>_<nome>/fotos/`;
-- no modo captura, com a missão planejada e voada em AUTO pela estação de solo. O VillaNav só
-  fotografa a cada disparo da missão ([docs/modo_captura.md](docs/modo_captura.md)).
+Numa rotina, o VillaNav controla o voo e tem dois blocos de foto:
+- `levantamento(largura_m, comprimento_m, altura_m)` cobre uma área retangular à frente e à direita
+  do drone. Calcula as linhas e os pontos de foto a partir da altura, do campo de visão da câmera
+  (`camera.hfov_graus` no perfil) e da sobreposição pedida, voa até cada ponto, para e fotografa;
+- `capturar_foto()` tira uma foto onde o drone está, no momento em que a rotina a chama. Não planeja
+  nem move o drone: a rotina decide onde e quando fotografar, para mapear ou para qualquer outro
+  fim, como registrar o que a visão encontrou.
 
-Nos dois casos, cada foto é georreferenciada: recebe a posição e a atitude do drone no instante
+As fotos de uma rotina ficam em `runs/<data>_<nome>/fotos/`.
+
+No modo captura, a missão é planejada e voada em AUTO pela estação de solo, e o VillaNav só
+fotografa a cada disparo da missão ([docs/modo_captura.md](docs/modo_captura.md)).
+
+Em todos os casos, cada foto é georreferenciada: recebe a posição e a atitude do drone no instante
 exato em que foi feita. Para isso, o VillaNav alinha o relógio do computador de bordo ao da
 Pixhawk, interpola a telemetria entre duas leituras e desconta o atraso da câmera
 (`camera.atraso_s` no perfil). O resultado:
