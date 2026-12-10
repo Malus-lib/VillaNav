@@ -20,7 +20,8 @@ GOOD_FRAMES = 5
 
 @dataclass
 class Target(Detection):
-    """Um alvo encontrado, que sabe se procurar de novo."""
+    """Alvo encontrado pela visao. Guarda em 'find' a busca que o achou, para o
+    'centralizar' repeti-la nas imagens seguintes, com o drone em movimento."""
     find: object = None      # f(imagem) -> [Detection]
 
 
