@@ -7,9 +7,9 @@ bordo, ele rege a missão, a visão, as câmeras e os sensores a partir de uma �
 Python, com preflight validado pelo operador antes de cada decolagem. No mapeamento, as fotos saem
 georreferenciadas com a posição e a atitude do drone no instante exato da imagem.
 
-O voo continua sendo do ArduPilot; o VillaNav diz a ele o que fazer em cada etapa da missão. A rotina é
-montada com blocos, ações como decolar, andar ou fotografar, e quando faltar alguma você 
-cria a sua sem precisar alterar o VillaNav.
+O voo continua sendo do ArduPilot; o VillaNav diz a ele o que fazer em cada etapa da missão. As rotinas são arquivos Python curtos, que se leem quase como um roteiro: decolar, mover, girar, pousar. Por trás de cada linha dessas está a pymavlink.
+
+E a missão não fica presa ao que o ArduPilot e a pymavlink já sabem fazer. Centralizar o drone sobre um alvo visto pela câmera, por exemplo, não vem pronto em nenhum dos dois, mas no VillaNav é um bloco como os outros. Do mesmo jeito, você pode escrever a sua própria ação num arquivo separado e chamá-la na rotina, sem mudar o VillaNav.
 
 O nome homenageia o compositor e maestro Heitor Villa-Lobos.
 
