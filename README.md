@@ -1,14 +1,17 @@
 # VillaNav
 
-**Orquestrador de missões autônomas para multirrotores ArduPilot.**
+**Tudo o que envolve uma missão autônoma com ArduPilot.**
 
 VillaNav é um orquestrador de missões autônomas para multirrotores ArduPilot. No computador de
 bordo, ele rege a missão, a visão, as câmeras e os sensores a partir de uma única rotina em
 Python, com preflight validado pelo operador antes de cada decolagem. No mapeamento, as fotos saem
 georreferenciadas com a posição e a atitude do drone no instante exato da imagem.
 
-**O ArduPilot voa, o VillaNav rege.** Estenda com seus próprios blocos, sem a dificuldade de
-alterar o núcleo. O nome homenageia o compositor e maestro Heitor Villa-Lobos.
+O voo continua sendo do ArduPilot; o VillaNav diz a ele o que fazer em cada etapa da missão. A rotina é
+montada com blocos, ações como decolar, andar ou fotografar, e quando faltar alguma você 
+cria a sua sem precisar alterar o VillaNav.
+
+O nome homenageia o compositor e maestro Heitor Villa-Lobos.
 
 > **Testado somente em simulação (ArduPilot SITL).** Nada foi testado em hardware ainda.
 
