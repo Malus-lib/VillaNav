@@ -87,7 +87,7 @@ class Executor:
         finally:
             self._finished.set()
 
-    # -- abortagem ----------------------------------------------------------------------
+    # -- abortagem -------------------------------------------------------------------
 
     def _revoke_routine(self):
         """A partir daqui a rotina nao comanda mais nada."""

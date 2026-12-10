@@ -170,9 +170,11 @@ def center_velocity(dx, dy, rotation_deg, max_speed_ms, gain):
 class CenterParams:
     alvo: object
     velocidade_max_ms: float = 0.4
-    tolerancia: float = 0.08        # fracao de meia imagem
+    tolerancia: float = 0.08        # erro aceito: 8% da distancia do centro ate a borda
     tempo_limite_s: float = 30.0
-    ganho: float = 2.0              # velocidade maxima a partir de erro 1/ganho (meia imagem = 1)
+    # quao cedo usa a velocidade maxima: com 2, ja a usa quando o alvo esta a meio caminho
+    # entre o centro e a borda da imagem
+    ganho: float = 2.0
 
 
 @register

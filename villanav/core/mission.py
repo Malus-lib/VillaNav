@@ -46,7 +46,7 @@ class Publisher(threading.Thread):
         if self.info:
             data["info"] = self.info
         if self.executor is not None:
-            since = self.executor.vehicle.airborne_since    # o mesmo relogio do limite
+            since = self.executor.vehicle.airborne_since    # tempo no ar, como em duracao_max_s
             if since is not None:
                 data["elapsed_s"] = int(time.monotonic() - since)
         return data

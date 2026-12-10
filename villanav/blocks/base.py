@@ -40,7 +40,8 @@ class Block:
         return {}
 
     def run(self, params, ctx):
-        """Laco cooperativo; usar ctx.sleep/ctx.wait_for, que respeitam o cancelamento."""
+        """A acao do bloco. Para esperar, use ctx.sleep ou ctx.wait_for: assim uma abortagem
+        consegue interromper o bloco."""
         raise NotImplementedError
 
     def cancel(self, ctx):

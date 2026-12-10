@@ -100,7 +100,7 @@ class CaptureMode:
     def error(self, text):
         self.errors += 1
         message, when = self._last_error
-        if text != message or time.monotonic() - when > 10.0:     # poucas mensagens
+        if text != message or time.monotonic() - when > 10.0:     # o mesmo erro so apos 10 s
             self._last_error = (text, time.monotonic())
             self.say(f"VN ERRO: {text}", SEVERITY_ERROR)
 

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Mateus Correia
-"""Desenho das telas em texto ASCII (sem Textual): o que esta aqui e o que aparece."""
+"""Desenho das telas em texto ASCII (sem Textual). O texto montado aqui e
+exatamente o que aparece no terminal.
+"""
 
 MIN_WIDTH, MIN_HEIGHT = 80, 24
 BAR = 20

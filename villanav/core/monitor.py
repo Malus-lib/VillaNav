@@ -106,7 +106,8 @@ class Monitor:
         state = session.read_json(state_path)
         alive = self._alive(state)
         if not alive:
-            state = session.read_json(state_path) or state    # escrita final
+            # a missao pode ter terminado depois da primeira leitura: le o estado final
+            state = session.read_json(state_path) or state
         result.state = state
         self._read_events(result.lines)
         now = time.time()

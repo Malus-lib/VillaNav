@@ -49,7 +49,8 @@ def register_servo(name):
 
 
 def reject_unknown(options, allowed):
-    """Para os drivers: uma opcao escrita errado nunca pode virar o padrao em silencio."""
+    """Para os drivers: recusa opcoes desconhecidas. Um erro de digitacao nao pode ser
+    ignorado sem aviso, deixando valer o valor padrao."""
     unknown = set(options) - set(allowed)
     if unknown:
         raise ValueError(f"opcoes desconhecidas: {', '.join(sorted(map(str, unknown)))}")

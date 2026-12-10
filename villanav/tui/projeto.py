@@ -17,7 +17,7 @@ class Item:
     path: str
     name: str
     when: str
-    code: str       # comeco do sha256: confere se a versao copiada e a nova
+    code: str       # inicio do SHA-256: confere se a copia e a versao nova
 
 
 def _item(path):

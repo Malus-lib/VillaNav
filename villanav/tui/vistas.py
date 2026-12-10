@@ -207,8 +207,8 @@ class Checklist:
     def toggle(self):
         """Marca ou desmarca o grupo ABERTO (o unico que o operador esta vendo).
 
-        A selecao NAO desce sozinha: tecla presa ou acumulada no SSH fica no
-        mesmo item, sem marcar o que ninguem abriu."""
+        A selecao nao avanca sozinha. Assim, uma tecla repetida (presa, ou por
+        atraso do SSH) nao marca itens que o operador nao leu."""
         if not self.report.ok or self.expired():
             return
         group = self.groups[self.cursor]
@@ -265,7 +265,7 @@ class Prepare(View):
             self.app.back()
             return
         if self.result is None:
-            return                                  # ainda lendo: nada se guarda
+            return                                  # teclas apertadas durante a leitura sao descartadas
         if key == "r":
             self.reload()
             return

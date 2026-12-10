@@ -41,7 +41,9 @@ def _cv2():
 
 
 CAMERAS = {}                 # nome -> classe registrada por um plugin
-MIN_PERIOD_S = 1.0 / 60      # um read() que nao bloqueia nao pode ocupar um nucleo
+# intervalo minimo entre leituras: sem ele, uma camera cujo read() responde na hora ocuparia
+# um nucleo inteiro da CPU
+MIN_PERIOD_S = 1.0 / 60
 
 
 def register_camera(name):

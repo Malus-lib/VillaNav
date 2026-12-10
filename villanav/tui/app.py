@@ -79,7 +79,7 @@ class VillaNavApp(App):
         self.exit(return_code=code, message=message)
 
     def fly(self, monitor):
-        """Uma missao acabou de ser iniciada: nada abaixo dela continua valendo."""
+        """Uma missao acabou de ser iniciada: fecha as telas anteriores e abre a tela de voo."""
         while len(self._stack) > 1:
             self._stack.pop().close()
         self._stack.append(Flight(self, monitor))

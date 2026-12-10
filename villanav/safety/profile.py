@@ -47,7 +47,8 @@ DEFAULT_ARRIVAL = {
 DEFAULT_RTL_TIMEOUT_S = 230.0
 
 
-# chaves aceitas em cada secao: um nome escrito errado nunca pode virar o padrao em silencio
+# chaves aceitas em cada secao. Nome desconhecido e recusado: um erro de digitacao nao pode ser
+# ignorado sem aviso, deixando valer o valor padrao
 SECTION_KEYS = {
     "connection": {"device", "baud"},
     "limits": {"max_alt_m", "max_dist_m", "max_speed_ms"},

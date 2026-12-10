@@ -11,11 +11,12 @@ from villanav.blocks.base import Aborted, BlockError, LimitExceeded
 from villanav.flight.adapter import MotionInhibited
 from villanav.safety.profile import DEFAULT_ARRIVAL, DEFAULT_RTL_TIMEOUT_S
 
-# ate esta diferenca, a proa lida ainda esta assentando na pedida; acima dela, algo mudou o
-# rumo por fora e vale a lida
+# Ate 15 graus entre o rumo pedido e o medido, o drone ainda esta terminando o giro: os calculos
+# usam o pedido. Acima disso, algo mais girou o drone, e vale o medido.
 HEADING_KEEP_DEG = 15.0
-# o mesmo para a posicao: perto do ultimo alvo, o proximo movimento parte dele (a sobra da
-# chegada nao se soma); longe, algo tirou o drone do lugar e vale a posicao lida
+# Mesma ideia para a posicao. O drone nunca para exatamente no alvo; se esta perto, o proximo
+# movimento conta a partir do alvo, para o erro nao se acumular. Se esta longe, algo o tirou do
+# lugar, e conta a partir de onde esta.
 TARGET_KEEP_M = 2.0
 TARGET_KEEP_ALT_M = 1.5
 
@@ -32,7 +33,7 @@ class VehicleFacade:
         self.home = None
         self.arm_attempted = False
         self.airborne_since = None
-        self.pre_arm = None             # gancho do executor: rele tudo antes de armar
+        self.pre_arm = None             # funcao que repete o preflight logo antes de armar
         self._asked_heading = None      # proa pedida pelo ultimo giro ou movimento
         self._last_target = None        # (lat, lon, alt) do ultimo goto
 

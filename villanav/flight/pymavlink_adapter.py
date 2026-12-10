@@ -426,7 +426,8 @@ class PymavlinkAdapter(FlightAdapter):
         with self._mode_lock:
             self.check_authority()
             with self._cond:
-                # um pedido sem resposta continua aceito: o modo pode mudar atrasado
+                # mesmo sem resposta, a Pixhawk pode trocar de modo mais tarde; essa troca foi
+                # pedida por nos e nao conta como o piloto assumindo
                 base = self._allowed_modes or {self._mode_number}
                 self._allowed_modes = base | {number}
             self.command(mavlink.MAV_CMD_DO_SET_MODE,

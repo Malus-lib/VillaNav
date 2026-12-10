@@ -92,7 +92,8 @@ def check_vehicle(adapter, report, allow_skipped=False):
     else:
         check = adapter.get_param("ARMING_CHECK")
         complete, value, limit = check == 1, _show(check, "ARMING_CHECK={:g}"), "1 (todas)"
-    # so o dono, no perfil, pode aceitar; sem o parametro lido, continua bloqueando
+    # voar com checagens desativadas so se o perfil permitir; se o parametro nao puder ser lido,
+    # o voo continua bloqueado
     accepted = allow_skipped and not complete and value != _show(None)
     if accepted:
         value += " — CHECAGENS DESATIVADAS, aceitas pelo perfil"
